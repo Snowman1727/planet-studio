@@ -113,6 +113,13 @@ QA 脚本与日志，并检查四张代表截图。审查者独立运行 Node24 
 只有以上证据齐备后才将 Day 12 记录为 `published`，其余 29 项保持原样。
 进度文档提交后继续核验其 Actions、最终线上 SHA 与浏览器冒烟，不制造自引用报告。
 
+记录提交 `80532825d51cd005655535046bff5a222f964f11` 的
+Actions <https://github.com/Snowman1727/planet-studio/actions/runs/45922702826>
+中 build、deploy、verify 全部成功。线上标记精确匹配该 SHA，
+构建时间为 `2026-11-27T01:28:09.352Z`；中英文桌面/手机额外 **27/27**
+冒烟通过，覆盖实际保存、应用、绘制、刷新保留、无横向溢出、非空 WebGL，零错误。
+据此关闭本次交付清单；后续仅为此验收记录的提交，仍核对工作流与最终 SHA。
+
 GitHub 默认 DNS 路由间歇连接超时。通过保留 TLS 校验的只读探测确认可达路径后，
 使用临时每命令 HTTP/1.1、curloptResolve 和 HTTPS 凭据助手完成 fresh fetch、
 正常推送及同步核对。未改 remote 或持久配置、未强推或重置历史。

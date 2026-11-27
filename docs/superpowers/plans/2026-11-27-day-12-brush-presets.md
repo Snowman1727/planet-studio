@@ -43,4 +43,4 @@ The user explicitly delegates daily technical choices. Project-embedded presets 
 - [x] Real production Chromium: save/name/rename/apply/delete confirm/cancel, reload, native keyboard/touch, all modes and invalid configurations, cross-tab failures, unfinished stroke cancellation/history, both locales at 1440x960/390x844/360x640/844x390, screenshot/WebGL, old JSON/recovery/library and downloaded network-blocked offline HTML. Expected exact objects, no errors or overflow.
 - [x] Independent read-only whole-change review; fix important findings with RED/GREEN tests.
 - [x] Commit, fresh fetch, normal main push, successful Actions and exact feature SHA; repeat real online feature verification.
-- [ ] Only then record Day12 published and evidence, commit records and verify final deployment. Do not start Day13.
+- [x] Only then record Day12 published and evidence, commit records and verify final deployment. Do not start Day13.
