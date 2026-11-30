@@ -125,7 +125,16 @@
       "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/45921755901",
       "report": "docs/daily-reports/day-12.md"
     },
-    { "day": 13, "scheduledDate": "2026-11-24", "feature": "直线排列画笔", "status": "pending" },
+    {
+      "day": 13,
+      "scheduledDate": "2026-11-24",
+      "feature": "直线排列画笔",
+      "status": "published",
+      "completedDate": "2026-11-30",
+      "commit": "5fc5656610b25320b250e5f0d29d8eaeba693672",
+      "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/46345857795",
+      "report": "docs/daily-reports/day-13.md"
+    },
     { "day": 14, "scheduledDate": "2026-11-25", "feature": "环形排列画笔", "status": "pending" },
     { "day": 15, "scheduledDate": "2026-11-26", "feature": "自定义配色", "status": "pending" },
     { "day": 16, "scheduledDate": "2026-11-27", "feature": "沙漠植物画笔", "status": "pending" },
