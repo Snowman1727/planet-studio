@@ -52,6 +52,28 @@
         </div>
         <button class="secondary-button preset-opener" id="open-presets" aria-haspopup="dialog"><i data-lucide="sliders-horizontal"></i><span data-i18n="brushPresets">画笔预设</span></button>
       </fieldset>
+      <fieldset id="line-shape-options" class="arrangement-options">
+        <legend data-i18n="arrangement">排列</legend>
+        <div class="arrangement-switch">
+          <label><input type="radio" name="brush-shape" value="area" id="area-shape" checked><i data-lucide="paintbrush"></i><span data-i18n="areaBrush">区域</span></label>
+          <label><input type="radio" name="brush-shape" value="line" id="line-shape"><i data-lucide="spline"></i><span data-i18n="lineBrush">直线</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="line-options" id="line-options" hidden>
+        <legend data-i18n="lineBrush">直线</legend>
+        <label class="range-label" for="line-spacing"><span data-i18n="lineSpacing">间距</span><output id="line-spacing-value">18°</output></label>
+        <input id="line-spacing" type="range" min="7" max="45" step="1" value="18">
+        <fieldset class="line-coordinates"><legend data-i18n="lineStart">起点</legend>
+          <label><span data-i18n="latitude">纬度 (°)</span><input id="line-start-latitude" aria-label="起点纬度" data-i18n-label="lineStartLatitude" class="text-input" type="number" min="-90" max="90" step="any"></label>
+          <label><span data-i18n="longitude">经度 (°)</span><input id="line-start-longitude" aria-label="起点经度" data-i18n-label="lineStartLongitude" class="text-input" type="number" min="-180" max="180" step="any"></label>
+        </fieldset>
+        <fieldset class="line-coordinates"><legend data-i18n="lineEnd">终点</legend>
+          <label><span data-i18n="latitude">纬度 (°)</span><input id="line-end-latitude" aria-label="终点纬度" data-i18n-label="lineEndLatitude" class="text-input" type="number" min="-90" max="90" step="any"></label>
+          <label><span data-i18n="longitude">经度 (°)</span><input id="line-end-longitude" aria-label="终点经度" data-i18n-label="lineEndLongitude" class="text-input" type="number" min="-180" max="180" step="any"></label>
+        </fieldset>
+        <p id="line-feedback" role="status" aria-live="polite"></p>
+        <div class="line-actions"><button id="confirm-line" type="button" class="primary-button" disabled><i data-lucide="check"></i><span data-i18n="confirmLine">确认排列</span></button><button id="cancel-line" type="button" class="icon-button" disabled aria-label="取消排列" title="取消排列" data-i18n-label="cancelLine" data-i18n-title="cancelLine"><i data-lucide="x"></i></button></div>
+      </fieldset>
       <fieldset class="brush-options" id="brush-options">
         <legend data-i18n="brush">画笔</legend>
         <label class="range-label" for="brush-radius"><span data-i18n="radius">范围</span><output id="radius-value">16°</output></label>

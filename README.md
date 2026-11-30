@@ -33,6 +33,7 @@ for a personal website, portfolio, or creative experiment.
 | **Region brushes** | Paint pine forests, cabins, broadleaf trees, flower patches, rocks, and mushrooms. Adjust brush radius and density to shape each area. |
 | **Mixed ecology brush** | Paint pine trees, flowers and rocks together with adjustable relative weights, shared safe spacing and whole-stroke undo. |
 | **Brush presets** | Save named brush configurations, reapply radius, density and mix weights, and rename or delete presets across sessions. |
+| **Line arrangements** | Preview a row of any single decoration along the short arc between two points. Adjust spacing, confirm once, and undo the entire row. |
 | **Example templates** | Start from a woodland garden, hillside village, or dune outpost. Every object remains editable. |
 | **Three environments** | Switch between snow, grassland, and desert. Terrain colors, vegetation, and lighting change without moving your objects. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
@@ -91,6 +92,28 @@ Starting or opening another project still replaces the whole project.
 
 The editor adapts to desktop and mobile screens. On phones, scroll the bottom
 tool panel to reach all brushes and environment settings.
+
+### Arrange a Row
+
+Select one of the six single-decoration brushes and switch **Arrangement** to
+**Line**. Tap a start and end on the globe, or enter their latitude/longitude.
+Mouse movement previews the second point before the second tap. Adjust spacing
+(7–45 degrees) and choose **Place row**; nothing is saved until confirmation.
+The translucent preview reports ready, occupied and capacity-limited slots.
+Existing objects, including locked ones, never move. Each confirmed row undoes
+and redoes as one action. Escape or the cancel button discards the preview.
+
+The line follows the shorter spherical arc, including across poles or the date
+line. Endpoint angles must be at least 0.5 and less than 179.5 degrees. Slots
+start at the first point with the requested spacing; the end is not forced into
+an uneven final gap. Objects use scale 1 and skip any unsafe footprint, duplicate
+or full-capacity slot. Tiny or obstructed rows may place fewer objects.
+Keyboard users can enter both coordinates, or focus the globe and press Enter
+for each endpoint, using arrow keys to rotate between choices. Pinch/wheel,
+tool changes, project actions and losing window focus cancel pending rows.
+Line settings are temporary; JSON, recovery, the library and offline HTML keep
+only confirmed objects. Ecology is area-only, and applying a brush preset returns
+to Area without changing existing objects. This is not a road or terrain tool.
 
 ### Reuse a Brush
 

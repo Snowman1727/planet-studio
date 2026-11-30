@@ -1,6 +1,7 @@
 import { localizedError } from './i18n.js';
 import { MIN_ZOOM, MAX_ZOOM } from './view.js';
 import { mixShares } from './mixed-brush.js';
+import { lineCandidates } from './line-brush.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -214,11 +215,34 @@ export function createStore(initial) {
     future.length = 0;
     return true;
   }
+  function previewLine(options) {
+    if (stroke) throw localizedError('lineBusy');
+    const generated = lineCandidates({ ...options, seed: project.seed });
+    const occupancy = new SpatialIndex();
+    project.objects.forEach((object) => occupancy.add(object));
+    const result = { objects: [], requested: generated.objects.length, blocked: 0, limited: 0, arc: generated.arc, points: generated.points };
+    for (const object of generated.objects) {
+      if (ids.has(object.id) || !occupancy.fits(object)) { result.blocked++; continue; }
+      if (project.objects.length + result.objects.length >= MAX_OBJECTS) { result.limited++; continue; }
+      result.objects.push(object);
+      occupancy.add(object);
+    }
+    return result;
+  }
   return {
     get project() { return project; },
     get active() { return Boolean(stroke); },
     get canUndo() { return past.length > 0; },
     get canRedo() { return future.length > 0; },
+    previewLine,
+    commitLine(options) {
+      const result = previewLine(options);
+      if (!result.objects.length) return false;
+      stroke = { type: 'line', before: clone(project) };
+      project.objects.push(...result.objects);
+      rebuild();
+      return commit();
+    },
     beginEdit,
     setObjectLocked(id, locked) {
       if (typeof locked !== 'boolean') throw localizedError('invalidObjectLock');

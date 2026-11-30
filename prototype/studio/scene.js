@@ -186,6 +186,52 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   selection.visible = false;
   world.add(selection);
   let selectedId = null;
+  const arrangement = new THREE.Group();
+  world.add(arrangement);
+  function clearLinePreview() {
+    for (const child of [...arrangement.children]) {
+      arrangement.remove(child);
+      if (!child.isInstancedMesh) child.geometry.dispose();
+      child.material.dispose();
+      child.dispose?.();
+    }
+  }
+  function linePreview(objects = [], points = []) {
+    clearLinePreview();
+    arrangement.visible = !presenting;
+    if (points.length) {
+      const positions = points.map(direction => {
+        const point = new THREE.Vector3().fromArray(direction).normalize();
+        return point.multiplyScalar(height(point) + 0.025);
+      });
+      arrangement.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(positions),
+        new THREE.LineBasicMaterial({ color: 0xa3f3d6, depthTest: true })));
+      for (const position of [positions[0], ...(positions.length > 1 ? [positions.at(-1)] : [])]) {
+        const marker = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd995 }));
+        marker.position.copy(position);
+        arrangement.add(marker);
+      }
+    }
+    for (const p of parts) {
+      const matching = objects.filter(object => object.type === p.type);
+      if (!matching.length || p.snow && environment !== 'snow') continue;
+      const material = p.mat.clone();
+      material.transparent = true; material.opacity = 0.48; material.depthWrite = false;
+      const mesh = new THREE.InstancedMesh(p.geometry, material, matching.length);
+      matching.forEach((object, i) => {
+        normal.fromArray(object.direction).normalize();
+        objectTransform.position.copy(normal).multiplyScalar(height(normal) - 0.012);
+        objectTransform.quaternion.setFromUnitVectors(UP, normal);
+        objectTransform.rotateY(object.heading);
+        objectTransform.scale.setScalar(object.scale);
+        objectTransform.updateMatrix();
+        mesh.setMatrixAt(i, matrix.multiplyMatrices(objectTransform.matrix, p.local));
+      });
+      mesh.computeBoundingSphere();
+      arrangement.add(mesh);
+    }
+    dirty = true;
+  }
 
   function surfaceRing(line, points, direction, radius) {
     line.visible = Boolean(direction) && !presenting;
@@ -308,6 +354,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     },
     select,
     brush,
+    linePreview,
     freeze() {
       target.x = world.rotation.x;
       target.y = world.rotation.y;
@@ -349,9 +396,9 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       if (!context) throw new Error('Image canvas unavailable');
       const dimensions = renderer.getSize(new THREE.Vector2());
       const pixelRatio = renderer.getPixelRatio();
-      const flags = [ring.visible, selection.visible, stars.visible, snow.visible];
+      const flags = [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible];
       try {
-        ring.visible = selection.visible = stars.visible = snow.visible = false;
+        ring.visible = selection.visible = stars.visible = snow.visible = arrangement.visible = false;
         renderer.setPixelRatio(1);
         renderer.setSize(size, size, false);
         renderer.render(scene, imageCamera);
@@ -361,7 +408,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         }
         context.drawImage(canvas, 0, 0);
       } finally {
-        [ring.visible, selection.visible, stars.visible, snow.visible] = flags;
+        [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible] = flags;
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(dimensions.x, dimensions.y, false);
         renderer.render(scene, camera);
@@ -374,7 +421,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         }, 'image/png');
       });
     },
-    preview(value) { presenting = value; ring.visible = false; select(selectedId); dirty = true; },
+    preview(value) { presenting = value; ring.visible = false; arrangement.visible = !value; select(selectedId); dirty = true; },
     pause(value) { paused = value; dirty = true; },
     dispose() {
       disposed = true;
@@ -383,6 +430,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       visibility.disconnect();
       motion.removeEventListener('change', motionChange);
       canvas.removeEventListener('webglcontextlost', contextLost);
+      clearLinePreview();
       const geometries = new Set();
       const materials = new Set();
       scene.traverse((object) => {

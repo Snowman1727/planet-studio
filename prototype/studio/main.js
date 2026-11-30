@@ -1,4 +1,4 @@
-import { createIcons, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal } from 'lucide';
+import { createIcons, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline } from 'lucide';
 import playerRuntime from 'virtual:planet-player';
 import { createProject, createStore, parseProject, MAX_OBJECTS, MAX_FILE_BYTES, BOOKMARK_LIMIT } from './model.js';
 import { createScene } from './scene.js';
@@ -15,9 +15,10 @@ import { bindObjectList } from './object-list-ui.js';
 import { DEFAULT_MIX, mixShares } from './mixed-brush.js';
 import { bindBrushPresets } from './brush-presets-ui.js';
 import { validateBrushSettings } from './brush-presets.js';
+import { bindLineBrush } from './line-brush-ui.js';
 import './style.css';
 
-createIcons({ icons: { Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal } });
+createIcons({ icons: { Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline } });
 const $ = (id) => document.getElementById(id);
 const canvas = $('studio-canvas');
 const stage = $('stage');
@@ -41,6 +42,7 @@ let libraryUI;
 let inspector;
 let objectList;
 let presetsUI;
+let lineUI;
 let mode = 'tree';
 let previewing = false;
 let paused = false;
@@ -133,6 +135,7 @@ function renderLanguage() {
   inspector?.render();
   objectList?.render();
   renderMix();
+  lineUI?.render();
 }
 function renderBookmarkDialog() {
   const bookmarks = store.project.bookmarks;
@@ -195,6 +198,8 @@ function renderError(error) {
   objectList?.render();
   announce('renderStatus', true);
   if ($('presets-dialog').open) presetsUI?.render();
+  document.querySelectorAll('[name="brush-shape"]').forEach(input => { input.disabled = true; });
+  lineUI?.render();
 }
 function refresh({ fields = false } = {}) {
   const doc = store.project;
@@ -248,9 +253,13 @@ function completeChange(key, params = {}) {
   persist();
   announce(store.project.objects.length >= MAX_OBJECTS ? 'objectLimit' : key, false, params);
 }
-function cancelStroke() {
+function cancelGesture() {
   pointer = null;
   if (store.cancel()) refresh();
+}
+function cancelStroke() {
+  cancelGesture();
+  lineUI?.cancel();
 }
 renderLanguage();
 try {
@@ -274,6 +283,12 @@ navigation = bindNavigation(canvas, {
   enabled: () => !failed,
   outButton: $('zoom-out'), inButton: $('zoom-in'), resetButton: $('zoom-reset'),
   resetLabel: (percent) => t(locale, 'resetZoomValue', { percent }),
+});
+lineUI = bindLineBrush({
+  store, scene, getLocale: () => locale, getType: () => mode,
+  enabled: () => !failed && !previewing && Object.hasOwn(BRUSHES, mode),
+  onStart: () => { cancelGesture(); scene?.freeze(); scene?.brush(null); },
+  onComplete: completeChange, announce,
 });
 inspector = bindObjectInspector({
   store, getLocale: () => locale,
@@ -319,6 +334,7 @@ presetsUI = bindBrushPresets({
   onApply: (settings) => {
     const next = validateBrushSettings(settings);
     if (failed) throw localizedError('presetRenderFailed');
+    setArrangement(false);
     setMode(next.mode);
     $('brush-radius').value = String(next.radius);
     $('brush-density').value = String(next.density);
@@ -381,12 +397,27 @@ function setMode(value) {
   $('erase-options').hidden = mode !== 'erase';
   $('mix-options').hidden = mode !== 'mixed';
   $('brush-radius').disabled = mode === 'rotate';
-  $('brush-options').hidden = mode === 'select';
+  if (!Object.hasOwn(BRUSHES, mode)) lineUI.setActive(false);
+  $('line-shape-options').hidden = !Object.hasOwn(BRUSHES, mode);
+  $('area-shape').checked = !lineUI.active;
+  $('line-shape').checked = lineUI.active;
+  $('brush-options').hidden = mode === 'select' || lineUI.active;
   $('object-inspector').hidden = mode !== 'select';
   if (mode !== 'select') inspector.select(null);
   else inspector.render();
   scene?.brush(null);
+  lineUI.render();
 }
+function setArrangement(value) {
+  cancelStroke();
+  lineUI.setActive(value && Object.hasOwn(BRUSHES, mode));
+  $('area-shape').checked = !lineUI.active;
+  $('line-shape').checked = lineUI.active;
+  $('brush-options').hidden = mode === 'select' || lineUI.active;
+}
+document.querySelectorAll('[name="brush-shape"]').forEach(input => input.addEventListener('change', () => {
+  if (input.checked) setArrangement(input.value === 'line');
+}));
 document.querySelectorAll('button[data-mode]').forEach((button) => button.addEventListener('click', () => setMode(button.dataset.mode)));
 $('brush-radius').addEventListener('input', () => {
   cancelStroke();
@@ -421,8 +452,11 @@ function endStroke(event) {
   const kind = pointer.kind;
   const blocked = pointer.blocked;
   const beforeCount = pointer.beforeCount;
+  const moved = pointer.moved;
   pointer = null;
-  if (kind === 'edit') {
+  if (kind === 'line') {
+    if (!moved) lineUI.pick(scene.pick(event.clientX, event.clientY));
+  } else if (kind === 'edit') {
     const changed = store.commit();
     completeChange(changed ? 'objectUpdated' : 'noChange');
     if (blocked) announce('objectOccupied', true);
@@ -438,10 +472,11 @@ canvas.addEventListener('pointerdown', (event) => {
   if (failed || pointer || event.button !== 0) return;
   event.preventDefault();
   canvas.focus({ preventScroll: true });
-  const kind = previewing || mode === 'rotate' ? 'rotate' : mode === 'select' ? 'select' : 'paint';
+  const kind = previewing || mode === 'rotate' ? 'rotate' : mode === 'select' ? 'select' : lineUI.active ? 'line' : 'paint';
   if (kind === 'paint' && !canPaint()) return;
   pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, kind, painting: kind === 'paint', beforeCount: store.project.objects.length };
   canvas.setPointerCapture(event.pointerId);
+  if (kind === 'line') { scene.freeze(); return; }
   if (kind === 'select') {
     scene.freeze();
     const id = scene.pickObject(event.clientX, event.clientY);
@@ -483,6 +518,11 @@ canvas.addEventListener('pointermove', (event) => {
     return;
   }
   if (previewing || mode === 'rotate' || mode === 'select') return;
+  if (lineUI.active) {
+    if (pointer && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 6) pointer.moved = true;
+    lineUI.hover(scene.pick(event.clientX, event.clientY));
+    return;
+  }
   if (mode === 'mixed' && !renderMix()) { scene.brush(null); return; }
   const hit = scene.pick(event.clientX, event.clientY);
   scene.brush(hit, radius(), mode);
@@ -495,8 +535,8 @@ canvas.addEventListener('pointercancel', (event) => {
   scene?.brush(null);
 });
 canvas.addEventListener('lostpointercapture', (event) => { if (pointer?.id === event.pointerId) cancelStroke(); });
-canvas.addEventListener('pointerleave', () => { if (!pointer) scene?.brush(null); });
-canvas.addEventListener('blur', () => { cancelStroke(); scene?.brush(null); });
+canvas.addEventListener('pointerleave', () => { if (!pointer) { scene?.brush(null); lineUI.hover(null); } });
+canvas.addEventListener('blur', () => { cancelGesture(); lineUI.rotate(); scene?.brush(null); });
 window.addEventListener('blur', () => { cancelStroke(); scene?.brush(null); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { cancelStroke(); flushRecovery(); }
@@ -518,6 +558,7 @@ function setPreview(value) {
   $('scene-mode').textContent = t(locale, value ? 'previewing' : 'editing');
   $('pause-preview').hidden = !value || motion.matches;
   inspector.render();
+  lineUI.render();
   if (!value && scene) { store.project.view = scene.view(); persist(); }
 }
 $('preview').addEventListener('click', () => setPreview(!previewing));
@@ -600,7 +641,7 @@ document.addEventListener('keydown', (event) => {
   const moves = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] };
   if (moves[event.key]) {
     event.preventDefault();
-    cancelStroke();
+    if (lineUI.active) { cancelGesture(); lineUI.rotate(); } else cancelStroke();
     scene.rotate(...moves[event.key]);
     store.project.view = scene.view();
     persist();
@@ -608,6 +649,11 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.repeat && !previewing && mode !== 'rotate') {
     event.preventDefault();
     if (!canPaint()) return;
+    if (lineUI.active) {
+      const box = canvas.getBoundingClientRect();
+      lineUI.pick(scene.pick(box.x + box.width / 2, box.y + box.height / 2));
+      return;
+    }
     cancelStroke();
     scene.freeze();
     const box = canvas.getBoundingClientRect();
