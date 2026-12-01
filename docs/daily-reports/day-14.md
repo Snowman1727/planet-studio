@@ -2,7 +2,7 @@
 
 - 计划日期：2026-11-25，Asia/Shanghai。
 - 实际开发日期：2026-12-01，按最早未完成项顺延，当天仅交付此功能。
-- 状态：本地验证完成，等待独立审查、部署与线上验收；尚未标记 `published`。
+- 状态：独立审查、精确 SHA 部署与线上验收完成，已标记 `published`。
 
 ## 交付内容
 
@@ -53,7 +53,8 @@ git diff --check
   参数与错误状态、只读预览真实像素、确定数量、确认、撤销/重做、锁定与容量。
 - 真实 CDP 双指放大/丢失捕获/球外点击 **5/5**，确认缩放改变、没有误绘制。
 - 上一日完整直线回归 **128/128**，既有画笔预设回归 **118/118**。
-- 总计 **378/378**，零 JS 或控制台错误/警告。
+- 雪原/草地/沙漠实际切换 **9/9**，精确保留已确认环，真实 WebGL 像素变化。
+- 总计 **387/387**，零 JS 或控制台错误/警告。
 - 中文/英文均检查 1440×960、390×844、360×640、844×390；真实 WebGL 非空、
   页面及工具无横向溢出，确认按钮可滚动到达。亲自查看桌面、英文窄屏、横屏截图。
 - 实际 JSON 下载后重导入、旧版 1/2、本地恢复、作品库保存/打开保留精确景物。
@@ -75,8 +76,24 @@ Impeccable 检测结果 `[]`，保留既有低多边形与薄荷绿/珊瑚色紧
 
 ## 审查与上线证据
 
-待独立审查、正常推送、精确 SHA 工作流与线上浏览器验收后填写。
-只有全部验收成功才更新进度，不把本地测试或推送等同于发布。
+独立审查完整范围 `ae3d0ae..3f477e7`，逐项核对 Review Focus 与三项决策。
+无 Critical、Important、Minor，也无保留不判断事项。审查者独立运行
+**163/163** 测试，并检查 **9,424** 组有效半径/间距/中心配置的首尾及相邻间距。
+重新评估后无须修复，没有延后的小问题。
+
+功能提交：`3f477e74982d6fe93cdfc01e02649723fdc29eec`。
+fresh fetch 后正常推送，没有强推。
+Actions <https://github.com/Snowman1727/planet-studio/actions/runs/46553014137>
+的 build、deploy、verify 全成功。线上 `release.json` 精确匹配功能 SHA，
+`builtAt` 为 `2026-12-01T01:24:16.535Z`。
+
+真实线上 Chromium：核心 **128/128**（含精确版本）、CDP 手势 **5/5**、
+环境 **9/9**，共 **142/142**。包含中英文四种视口、六种物件、真实预览像素、
+确认/撤销/重做、键鼠/触屏、占地/容量、取消生命周期、下载 JSON/PNG 和
+断网离线 HTML、渲染故障备份。亲自查看线上中文桌面和英文 360 窄屏截图，
+零 JS/控制台错误或警告。仅在以上成功后更新 Day14 为 `published`。
+
+证据/进度提交部署后的最终精确版本验收在收尾时补充，不把文档推送等同于部署成功。
 
 ## QA 产物
 
@@ -84,7 +101,8 @@ Impeccable 检测结果 `[]`，保留既有低多边形与薄荷绿/珊瑚色紧
 `verify-day14-ring.cjs`、`verify-day14-gestures.cjs`、`verify-day14-final.cjs`，
 `day14-unit-red.log`、`day14-browser-red.log`、完整测试/构建日志，
 `day14-browser.log`、`day14-gestures.log`、`day14-line-regression.log`、
-`day14-presets-regression.log`、`day14-{locale}-{width}.png`、
+`day14-presets-regression.log`、`day14-environments.log`、
+`day14-live-{browser,gestures,environments}.log`、`day14-{locale}-{width}.png`、
 `day14-offline.png` 及实际 JSON/PNG/离线 HTML。这些 QA 文件不提交公开仓库。
 
 ## 前次发布核对
