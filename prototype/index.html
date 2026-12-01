@@ -57,6 +57,7 @@
         <div class="arrangement-switch">
           <label><input type="radio" name="brush-shape" value="area" id="area-shape" checked><i data-lucide="paintbrush"></i><span data-i18n="areaBrush">区域</span></label>
           <label><input type="radio" name="brush-shape" value="line" id="line-shape"><i data-lucide="spline"></i><span data-i18n="lineBrush">直线</span></label>
+          <label><input type="radio" name="brush-shape" value="ring" id="ring-shape"><i data-lucide="circle"></i><span data-i18n="ringBrush">环形</span></label>
         </div>
       </fieldset>
       <fieldset class="line-options" id="line-options" hidden>
@@ -73,6 +74,19 @@
         </fieldset>
         <p id="line-feedback" role="status" aria-live="polite"></p>
         <div class="line-actions"><button id="confirm-line" type="button" class="primary-button" disabled><i data-lucide="check"></i><span data-i18n="confirmLine">确认排列</span></button><button id="cancel-line" type="button" class="icon-button" disabled aria-label="取消排列" title="取消排列" data-i18n-label="cancelLine" data-i18n-title="cancelLine"><i data-lucide="x"></i></button></div>
+      </fieldset>
+      <fieldset class="ring-options" id="ring-options" hidden>
+        <legend data-i18n="ringBrush">环形</legend>
+        <label class="range-label" for="ring-radius"><span data-i18n="ringRadius">半径</span><output id="ring-radius-value">30°</output></label>
+        <input id="ring-radius" type="range" min="5" max="75" step="1" value="30">
+        <label class="range-label" for="ring-spacing"><span data-i18n="lineSpacing">间距</span><output id="ring-spacing-value">18°</output></label>
+        <input id="ring-spacing" type="range" min="7" max="45" step="1" value="18">
+        <fieldset class="line-coordinates"><legend data-i18n="ringCenter">中心</legend>
+          <label><span data-i18n="latitude">纬度 (°)</span><input id="ring-center-latitude" aria-label="中心纬度" data-i18n-label="ringCenterLatitude" class="text-input" type="number" min="-90" max="90" step="any"></label>
+          <label><span data-i18n="longitude">经度 (°)</span><input id="ring-center-longitude" aria-label="中心经度" data-i18n-label="ringCenterLongitude" class="text-input" type="number" min="-180" max="180" step="any"></label>
+        </fieldset>
+        <p id="ring-feedback" role="status" aria-live="polite"></p>
+        <div class="line-actions"><button id="confirm-ring" type="button" class="primary-button" disabled><i data-lucide="check"></i><span data-i18n="confirmRing">确认环形</span></button><button id="cancel-ring" type="button" class="icon-button" disabled aria-label="取消环形" title="取消环形" data-i18n-label="cancelRing" data-i18n-title="cancelRing"><i data-lucide="x"></i></button></div>
       </fieldset>
       <fieldset class="brush-options" id="brush-options">
         <legend data-i18n="brush">画笔</legend>

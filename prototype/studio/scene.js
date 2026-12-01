@@ -196,7 +196,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       child.dispose?.();
     }
   }
-  function linePreview(objects = [], points = []) {
+  function linePreview(objects = [], points = [], markers = null) {
     clearLinePreview();
     arrangement.visible = !presenting;
     if (points.length) {
@@ -206,11 +206,16 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       });
       arrangement.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(positions),
         new THREE.LineBasicMaterial({ color: 0xa3f3d6, depthTest: true })));
-      for (const position of [positions[0], ...(positions.length > 1 ? [positions.at(-1)] : [])]) {
-        const marker = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd995 }));
-        marker.position.copy(position);
-        arrangement.add(marker);
-      }
+    }
+    const markerDirections = markers ?? (points.length ? [points[0], ...(points.length > 1 ? [points.at(-1)] : [])] : []);
+    const markerPositions = markerDirections.map(direction => {
+      const point = new THREE.Vector3().fromArray(direction).normalize();
+      return point.multiplyScalar(height(point) + 0.025);
+    });
+    for (const position of markerPositions) {
+      const marker = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd995 }));
+      marker.position.copy(position);
+      arrangement.add(marker);
     }
     for (const p of parts) {
       const matching = objects.filter(object => object.type === p.type);

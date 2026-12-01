@@ -1,4 +1,4 @@
-import { createIcons, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline } from 'lucide';
+import { createIcons, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle } from 'lucide';
 import playerRuntime from 'virtual:planet-player';
 import { createProject, createStore, parseProject, MAX_OBJECTS, MAX_FILE_BYTES, BOOKMARK_LIMIT } from './model.js';
 import { createScene } from './scene.js';
@@ -16,9 +16,10 @@ import { DEFAULT_MIX, mixShares } from './mixed-brush.js';
 import { bindBrushPresets } from './brush-presets-ui.js';
 import { validateBrushSettings } from './brush-presets.js';
 import { bindLineBrush } from './line-brush-ui.js';
+import { bindRingBrush } from './ring-brush-ui.js';
 import './style.css';
 
-createIcons({ icons: { Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline } });
+createIcons({ icons: { Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle } });
 const $ = (id) => document.getElementById(id);
 const canvas = $('studio-canvas');
 const stage = $('stage');
@@ -43,6 +44,8 @@ let inspector;
 let objectList;
 let presetsUI;
 let lineUI;
+let ringUI;
+const activeArrangement = () => lineUI?.active ? lineUI : ringUI?.active ? ringUI : null;
 let mode = 'tree';
 let previewing = false;
 let paused = false;
@@ -136,6 +139,7 @@ function renderLanguage() {
   objectList?.render();
   renderMix();
   lineUI?.render();
+  ringUI?.render();
 }
 function renderBookmarkDialog() {
   const bookmarks = store.project.bookmarks;
@@ -200,6 +204,7 @@ function renderError(error) {
   if ($('presets-dialog').open) presetsUI?.render();
   document.querySelectorAll('[name="brush-shape"]').forEach(input => { input.disabled = true; });
   lineUI?.render();
+  ringUI?.render();
 }
 function refresh({ fields = false } = {}) {
   const doc = store.project;
@@ -260,6 +265,7 @@ function cancelGesture() {
 function cancelStroke() {
   cancelGesture();
   lineUI?.cancel();
+  ringUI?.cancel();
 }
 renderLanguage();
 try {
@@ -285,6 +291,12 @@ navigation = bindNavigation(canvas, {
   resetLabel: (percent) => t(locale, 'resetZoomValue', { percent }),
 });
 lineUI = bindLineBrush({
+  store, scene, getLocale: () => locale, getType: () => mode,
+  enabled: () => !failed && !previewing && Object.hasOwn(BRUSHES, mode),
+  onStart: () => { cancelGesture(); scene?.freeze(); scene?.brush(null); },
+  onComplete: completeChange, announce,
+});
+ringUI = bindRingBrush({
   store, scene, getLocale: () => locale, getType: () => mode,
   enabled: () => !failed && !previewing && Object.hasOwn(BRUSHES, mode),
   onStart: () => { cancelGesture(); scene?.freeze(); scene?.brush(null); },
@@ -397,26 +409,30 @@ function setMode(value) {
   $('erase-options').hidden = mode !== 'erase';
   $('mix-options').hidden = mode !== 'mixed';
   $('brush-radius').disabled = mode === 'rotate';
-  if (!Object.hasOwn(BRUSHES, mode)) lineUI.setActive(false);
+  if (!Object.hasOwn(BRUSHES, mode)) { lineUI.setActive(false); ringUI.setActive(false); }
   $('line-shape-options').hidden = !Object.hasOwn(BRUSHES, mode);
-  $('area-shape').checked = !lineUI.active;
+  $('area-shape').checked = !activeArrangement();
   $('line-shape').checked = lineUI.active;
-  $('brush-options').hidden = mode === 'select' || lineUI.active;
+  $('ring-shape').checked = ringUI.active;
+  $('brush-options').hidden = mode === 'select' || Boolean(activeArrangement());
   $('object-inspector').hidden = mode !== 'select';
   if (mode !== 'select') inspector.select(null);
   else inspector.render();
   scene?.brush(null);
   lineUI.render();
+  ringUI.render();
 }
 function setArrangement(value) {
   cancelStroke();
-  lineUI.setActive(value && Object.hasOwn(BRUSHES, mode));
-  $('area-shape').checked = !lineUI.active;
+  lineUI.setActive(value === 'line' && Object.hasOwn(BRUSHES, mode));
+  ringUI.setActive(value === 'ring' && Object.hasOwn(BRUSHES, mode));
+  $('area-shape').checked = !activeArrangement();
   $('line-shape').checked = lineUI.active;
-  $('brush-options').hidden = mode === 'select' || lineUI.active;
+  $('ring-shape').checked = ringUI.active;
+  $('brush-options').hidden = mode === 'select' || Boolean(activeArrangement());
 }
 document.querySelectorAll('[name="brush-shape"]').forEach(input => input.addEventListener('change', () => {
-  if (input.checked) setArrangement(input.value === 'line');
+  if (input.checked) setArrangement(input.value);
 }));
 document.querySelectorAll('button[data-mode]').forEach((button) => button.addEventListener('click', () => setMode(button.dataset.mode)));
 $('brush-radius').addEventListener('input', () => {
@@ -454,8 +470,8 @@ function endStroke(event) {
   const beforeCount = pointer.beforeCount;
   const moved = pointer.moved;
   pointer = null;
-  if (kind === 'line') {
-    if (!moved) lineUI.pick(scene.pick(event.clientX, event.clientY));
+  if (kind === 'arrangement') {
+    if (!moved) activeArrangement()?.pick(scene.pick(event.clientX, event.clientY));
   } else if (kind === 'edit') {
     const changed = store.commit();
     completeChange(changed ? 'objectUpdated' : 'noChange');
@@ -472,11 +488,11 @@ canvas.addEventListener('pointerdown', (event) => {
   if (failed || pointer || event.button !== 0) return;
   event.preventDefault();
   canvas.focus({ preventScroll: true });
-  const kind = previewing || mode === 'rotate' ? 'rotate' : mode === 'select' ? 'select' : lineUI.active ? 'line' : 'paint';
+  const kind = previewing || mode === 'rotate' ? 'rotate' : mode === 'select' ? 'select' : activeArrangement() ? 'arrangement' : 'paint';
   if (kind === 'paint' && !canPaint()) return;
   pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, kind, painting: kind === 'paint', beforeCount: store.project.objects.length };
   canvas.setPointerCapture(event.pointerId);
-  if (kind === 'line') { scene.freeze(); return; }
+  if (kind === 'arrangement') { scene.freeze(); return; }
   if (kind === 'select') {
     scene.freeze();
     const id = scene.pickObject(event.clientX, event.clientY);
@@ -518,9 +534,9 @@ canvas.addEventListener('pointermove', (event) => {
     return;
   }
   if (previewing || mode === 'rotate' || mode === 'select') return;
-  if (lineUI.active) {
+  if (activeArrangement()) {
     if (pointer && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 6) pointer.moved = true;
-    lineUI.hover(scene.pick(event.clientX, event.clientY));
+    activeArrangement().hover(scene.pick(event.clientX, event.clientY));
     return;
   }
   if (mode === 'mixed' && !renderMix()) { scene.brush(null); return; }
@@ -535,8 +551,8 @@ canvas.addEventListener('pointercancel', (event) => {
   scene?.brush(null);
 });
 canvas.addEventListener('lostpointercapture', (event) => { if (pointer?.id === event.pointerId) cancelStroke(); });
-canvas.addEventListener('pointerleave', () => { if (!pointer) { scene?.brush(null); lineUI.hover(null); } });
-canvas.addEventListener('blur', () => { cancelGesture(); lineUI.rotate(); scene?.brush(null); });
+canvas.addEventListener('pointerleave', () => { if (!pointer) { scene?.brush(null); activeArrangement()?.hover(null); } });
+canvas.addEventListener('blur', () => { cancelGesture(); activeArrangement()?.rotate(); scene?.brush(null); });
 window.addEventListener('blur', () => { cancelStroke(); scene?.brush(null); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { cancelStroke(); flushRecovery(); }
@@ -559,6 +575,7 @@ function setPreview(value) {
   $('pause-preview').hidden = !value || motion.matches;
   inspector.render();
   lineUI.render();
+  ringUI.render();
   if (!value && scene) { store.project.view = scene.view(); persist(); }
 }
 $('preview').addEventListener('click', () => setPreview(!previewing));
@@ -641,7 +658,7 @@ document.addEventListener('keydown', (event) => {
   const moves = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] };
   if (moves[event.key]) {
     event.preventDefault();
-    if (lineUI.active) { cancelGesture(); lineUI.rotate(); } else cancelStroke();
+    if (activeArrangement()) { cancelGesture(); activeArrangement().rotate(); } else cancelStroke();
     scene.rotate(...moves[event.key]);
     store.project.view = scene.view();
     persist();
@@ -649,9 +666,9 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.repeat && !previewing && mode !== 'rotate') {
     event.preventDefault();
     if (!canPaint()) return;
-    if (lineUI.active) {
+    if (activeArrangement()) {
       const box = canvas.getBoundingClientRect();
-      lineUI.pick(scene.pick(box.x + box.width / 2, box.y + box.height / 2));
+      activeArrangement().pick(scene.pick(box.x + box.width / 2, box.y + box.height / 2));
       return;
     }
     cancelStroke();

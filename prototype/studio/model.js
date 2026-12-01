@@ -2,6 +2,7 @@ import { localizedError } from './i18n.js';
 import { MIN_ZOOM, MAX_ZOOM } from './view.js';
 import { mixShares } from './mixed-brush.js';
 import { lineCandidates } from './line-brush.js';
+import { ringCandidates } from './ring-brush.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -215,12 +216,11 @@ export function createStore(initial) {
     future.length = 0;
     return true;
   }
-  function previewLine(options) {
-    if (stroke) throw localizedError('lineBusy');
-    const generated = lineCandidates({ ...options, seed: project.seed });
+  function filterArrangement(generated) {
     const occupancy = new SpatialIndex();
     project.objects.forEach((object) => occupancy.add(object));
-    const result = { objects: [], requested: generated.objects.length, blocked: 0, limited: 0, arc: generated.arc, points: generated.points };
+    const { objects: candidates, ...geometry } = generated;
+    const result = { ...geometry, objects: [], requested: candidates.length, blocked: 0, limited: 0 };
     for (const object of generated.objects) {
       if (ids.has(object.id) || !occupancy.fits(object)) { result.blocked++; continue; }
       if (project.objects.length + result.objects.length >= MAX_OBJECTS) { result.limited++; continue; }
@@ -229,20 +229,30 @@ export function createStore(initial) {
     }
     return result;
   }
+  function previewLine(options) {
+    if (stroke) throw localizedError('lineBusy');
+    return filterArrangement(lineCandidates({ ...options, seed: project.seed }));
+  }
+  function previewRing(options) {
+    if (stroke) throw localizedError('lineBusy');
+    return filterArrangement(ringCandidates({ ...options, seed: project.seed }));
+  }
+  function commitArrangement(result) {
+    if (!result.objects.length) return false;
+    stroke = { type: 'arrangement', before: clone(project) };
+    project.objects.push(...result.objects);
+    rebuild();
+    return commit();
+  }
   return {
     get project() { return project; },
     get active() { return Boolean(stroke); },
     get canUndo() { return past.length > 0; },
     get canRedo() { return future.length > 0; },
     previewLine,
-    commitLine(options) {
-      const result = previewLine(options);
-      if (!result.objects.length) return false;
-      stroke = { type: 'line', before: clone(project) };
-      project.objects.push(...result.objects);
-      rebuild();
-      return commit();
-    },
+    commitLine(options) { return commitArrangement(previewLine(options)); },
+    previewRing,
+    commitRing(options) { return commitArrangement(previewRing(options)); },
     beginEdit,
     setObjectLocked(id, locked) {
       if (typeof locked !== 'boolean') throw localizedError('invalidObjectLock');

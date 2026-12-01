@@ -34,6 +34,7 @@ for a personal website, portfolio, or creative experiment.
 | **Mixed ecology brush** | Paint pine trees, flowers and rocks together with adjustable relative weights, shared safe spacing and whole-stroke undo. |
 | **Brush presets** | Save named brush configurations, reapply radius, density and mix weights, and rename or delete presets across sessions. |
 | **Line arrangements** | Preview a row of any single decoration along the short arc between two points. Adjust spacing, confirm once, and undo the entire row. |
+| **Ring arrangements** | Choose a spherical center, radius and spacing to preview a closed ring. Confirm once and undo the whole arrangement. |
 | **Example templates** | Start from a woodland garden, hillside village, or dune outpost. Every object remains editable. |
 | **Three environments** | Switch between snow, grassland, and desert. Terrain colors, vegetation, and lighting change without moving your objects. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
@@ -92,6 +93,27 @@ Starting or opening another project still replaces the whole project.
 
 The editor adapts to desktop and mobile screens. On phones, scroll the bottom
 tool panel to reach all brushes and environment settings.
+
+### Arrange a Ring
+
+Choose a single-decoration brush and **Arrangement → Ring**. Tap the globe to
+choose a center, or enter its latitude/longitude. Mouse hover previews an
+unselected center but never places objects. Adjust **Radius** (5–75 degrees)
+and **Spacing** (7–45 degrees), then choose **Place ring**.
+
+Spacing is the minimum angular separation between neighboring positions on
+the globe. Positions are distributed evenly around the circle, including the
+closing gap. If fewer than three positions fit, increase radius or reduce
+spacing. Occupied footprints (including locked objects), duplicate positions
+and capacity-limited slots are skipped and counted; the result may be a partial
+ring. Nothing moves existing objects. Each confirmation is one undo/redo step.
+
+Enter while the canvas is focused chooses its center point; arrow keys rotate
+without losing the chosen center. Numeric fields and confirmation also support
+keyboard-only operation. Cancel/Escape, pinch/wheel, tool or project actions and
+window blur discard unconfirmed rings. Ring settings are temporary; JSON,
+recovery, library and offline HTML keep only confirmed objects. Presets still
+apply Area settings, and mixed ecology remains area-only.
 
 ### Arrange a Row
 
