@@ -61,4 +61,4 @@ index, CSS, i18n, both READMEs. Add Day15 report and update only Day15 progress 
 - [x] Real production Chromium in zh/en at1440x960,390x844,360x640,844x390: color input, keyboard focus, reset, three environments, existing/new objects/ghosts, exact data/locks/history, library/recovery/JSON1/2, actual downloaded PNG and offline HTML with HTTP blocked, WebGL failure backup. Inspected screenshots/pixels, zero errors. Actual99 colors +127 Ring +128 Line +10 reset/import/library =364/364.
 - [x] Independent whole-range review: no Critical/Important/Minor findings or declined judgments; all three rulings accepted, independent173/173. No fixes required.
 - [x] Authorized noreply feature41a9b4c, fresh fetch, normal push, exact-SHA Actions46787648895/public marker/live browser110/110. Only then record published actual2026-12-02 and evidence.
-- [ ] Commit release records and verify their exact deployment.
+- [x] Release records a6478f3 deployed via successful Actions46788367137; public exactSHA and fresh live26/26 verified. Local preview stopped.
