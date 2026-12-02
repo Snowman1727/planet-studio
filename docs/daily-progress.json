@@ -145,7 +145,16 @@
       "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/46553014137",
       "report": "docs/daily-reports/day-14.md"
     },
-    { "day": 15, "scheduledDate": "2026-11-26", "feature": "自定义配色", "status": "pending" },
+    {
+      "day": 15,
+      "scheduledDate": "2026-11-26",
+      "feature": "自定义配色",
+      "status": "published",
+      "completedDate": "2026-12-02",
+      "commit": "41a9b4cdadb725e6527d90cecd487c98b34235b5",
+      "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/46787648895",
+      "report": "docs/daily-reports/day-15.md"
+    },
     { "day": 16, "scheduledDate": "2026-11-27", "feature": "沙漠植物画笔", "status": "pending" },
     { "day": 17, "scheduledDate": "2026-11-28", "feature": "秋日环境", "status": "pending" },
     { "day": 18, "scheduledDate": "2026-11-29", "feature": "建筑变体", "status": "pending" },

@@ -2,7 +2,7 @@
 
 - 计划日期：2026-11-26；实际开发日期：2026-12-02，Asia/Shanghai。
 - 按最早未完成项顺延，当日仅开发 Day15，没有提前实现 Day16。
-- 状态：本地完整验收完成，等待独立审查、部署与线上验收。
+- 状态：独立审查、本地及线上验收通过，已发布；发布记录随后单独部署核验。
 
 ## 交付内容
 
@@ -61,7 +61,8 @@ git diff --check
 本次仅 Chromium，不声称 Safari/Firefox 或手机实机验收。
 
 完整既有环形回归 **127/127**、直线回归 **128/128**，加配色 **99/99**，
-本地浏览器总计 **354/354**，零错误。保留既有双语、触屏、键盘、取消生命周期、
+额外重置/导入/作品库检查 **10/10**，包括三环境完整 RGBA 像素哈希精确恢复。
+本地浏览器总计 **364/364**，零错误。保留既有双语、触屏、键盘、取消生命周期、
 容量、锁定、历史、JSON/作品库和实际离线 HTML/PNG 工作流。
 
 ## 决策与代价
@@ -73,15 +74,29 @@ git diff --check
 
 ## 审查与部署
 
-待独立审查和精确 SHA 线上验收后填写。仅本地通过或推送成功不标记 published。
+独立审查完整 `b2fdae7..41a9b4c`：无 Critical、Important 或待处理 Minor；
+三项决策全部接受，没有搁置判断，没有修复回合。审查者独立重跑 **173/173**
+并亲自检查代表截图，不声称另跑一套浏览器验收。收尾再次完整 **173/173** 通过。
+
+功能提交：`41a9b4cdadb725e6527d90cecd487c98b34235b5`。
+fresh fetch 后正常推送；精确 SHA 的测试、构建、Pages 部署及线上版本检查均通过：
+<https://github.com/Snowman1727/planet-studio/actions/runs/46787648895>。
+公开 `release.json` 匹配该提交，构建时间 `2026-12-02T01:30:17.087Z`。
+
+真实线上 Chromium 配色验收 **100/100**（含精确版本），额外重置/无效导入/
+实际作品库重开 **10/10**，共 **110/110**。重新验证两语言四尺寸、真实像素、
+三环境、旧 JSON1/2、布局/锁/历史、取消操作、刷新恢复、故障备份；
+实际下载 JSON/PNG/HTML，离线 HTML 零 HTTP、与编辑器完整 RGB 哈希一致。
+亲自检查线上中文桌面和英文360截图。仅此后标记 published，实际日期2026-12-02。
 
 ## QA 产物
 
 被忽略的 `output/playwright/` 保留 `verify-day15-colors.cjs`、
-`verify-day15-final.cjs`、`day15-unit-red.log`、`day15-first-green.log`、
+`verify-day15-reset.cjs`、`verify-day15-final.cjs`、`day15-unit-red.log`、`day15-first-green.log`、
 `day15-build.log`、`day15-browser-final.log`、`day15-ring-regression.log`、
 `day15-line-regression.log`、`day15-{locale}-{width}.png`、`day15-offline.png`，
-实际 JSON/PNG/HTML、诊断脚本和日志；不提交公开仓库。
+`day15-live-browser.log`、`day15-live-reset.log`、线上截图与实际 JSON/PNG/HTML、
+诊断脚本和日志；不提交公开仓库。
 
 ## 前次发布核对
 
