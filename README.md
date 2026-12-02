@@ -37,6 +37,7 @@ for a personal website, portfolio, or creative experiment.
 | **Ring arrangements** | Choose a spherical center, radius and spacing to preview a closed ring. Confirm once and undo the whole arrangement. |
 | **Example templates** | Start from a woodland garden, hillside village, or dune outpost. Every object remains editable. |
 | **Three environments** | Switch between snow, grassland, and desert. Terrain colors, vegetation, and lighting change without moving your objects. |
+| **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
 | **Editable projects** | Undo or redo complete strokes, erase regions, recover a local draft, and save or import JSON projects. |
 | **Selective eraser** | Clear all objects in an area, or remove only pine trees, cabins, broadleaf trees, flowers, rocks or mushrooms. Other types stay untouched. |
@@ -49,6 +50,19 @@ for a personal website, portfolio, or creative experiment.
 | **Portable creations** | Download a 1024/2048 square PNG with a transparent or dark background, or export a self-contained, interactive HTML file for offline use and embedding. |
 
 ## Create Your Planet
+
+**Colors** below the environment controls provides native terrain and vegetation
+swatches. Vegetation recolors pine/broadleaf foliage and flower stems, with derived
+highlights; petals, snow caps, rocks, mushrooms, buildings and lighting retain their
+environment colors. Changes apply to existing and newly painted objects without
+moving them. Explicit overrides stay when switching environments; the reset icon
+removes both overrides and restores the current environment defaults.
+Like environment settings, colors are outside object undo/redo: undoing a stroke
+keeps the latest palette. JSON, recovery, library, PNG and standalone HTML retain it.
+Legacy files without `settings.colors` keep their original appearance. Overrides
+are optional six-digit hex strings under `land` and/or `vegetation`; malformed
+maps reject the import rather than silently lose colors. Older editor builds may
+discard this optional schema2 field when saving.
 
 1. **Start with a blank globe or template.** Open the template button in the toolbar to load a forest, village, or desert composition; replacing unsaved work asks for confirmation. You can also start blank and choose snow, grassland, or desert.
 2. **Paint the landscape.** Select a brush, adjust its radius and density, and drag across the surface. Use the rotation tool to reach another side.

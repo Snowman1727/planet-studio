@@ -151,6 +151,14 @@
         <label class="check-row" id="snow-option"><span data-i18n="snowfall">飘雪</span><input id="snow-setting" type="checkbox" checked></label>
         <label class="check-row"><span data-i18n="autoRotate">自动旋转</span><input id="rotation-setting" type="checkbox" checked></label>
       </fieldset>
+      <fieldset class="color-options">
+        <legend data-i18n="customColors">配色</legend>
+        <div class="color-controls">
+          <label class="color-choice"><input id="land-color" type="color" value="#e8f4f2"><span data-i18n="landColor">地表</span></label>
+          <label class="color-choice"><input id="vegetation-color" type="color" value="#245c4c"><span data-i18n="vegetationColor">植被</span></label>
+          <button id="reset-colors" class="icon-button" type="button" aria-label="恢复当前环境配色" title="恢复当前环境配色" data-i18n-label="resetColors" data-i18n-title="resetColors" disabled><i data-lucide="rotate-ccw"></i></button>
+        </div>
+      </fieldset>
       <div class="composition">
         <span data-i18n="objects">物件</span><span><output id="object-count">0</output><span class="object-limit"> / 2,000</span></span>
         <div class="composition-meter"><span id="object-meter"></span></div>

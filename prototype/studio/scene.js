@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
-import { BRUSHES, ENVIRONMENTS } from './catalog.js';
+import { BRUSHES } from './catalog.js';
+import { resolvePalette } from './colors.js';
 import { createAssets } from './assets.js';
 import { localizedError } from './i18n.js';
 import { imageOptions, fitImageDistance } from './export.js';
@@ -27,7 +28,8 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   let doc = initial;
   let terrainSeed = doc.seed;
   let environment = doc.settings.environment || 'snow';
-  let theme = ENVIRONMENTS[environment];
+  let colorsKey = JSON.stringify(doc.settings.colors ?? {});
+  let theme = resolvePalette(doc.settings);
   let disposed = false;
   let contextAvailable = true;
   let visible = true;
@@ -93,7 +95,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
 
   const { parts, materials } = createAssets();
   function applyEnvironment() {
-    theme = ENVIRONMENTS[environment];
+    theme = resolvePalette(doc.settings);
     ambient.color.setHex(theme.ambient);
     ambient.groundColor.setHex(theme.groundLight);
     light.color.setHex(theme.sunlight);
@@ -327,11 +329,14 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     sync(project) {
       const changedSeed = project.seed !== terrainSeed;
       const changedEnvironment = project.settings.environment !== environment;
+      const nextColors = JSON.stringify(project.settings.colors ?? {});
+      const changedColors = nextColors !== colorsKey;
       doc = project;
       terrainSeed = project.seed;
       environment = project.settings.environment || 'snow';
-      if (changedEnvironment) applyEnvironment();
-      if (changedSeed || changedEnvironment) buildTerrain();
+      colorsKey = nextColors;
+      if (changedEnvironment || changedColors) applyEnvironment();
+      if (changedSeed || changedEnvironment || changedColors) buildTerrain();
       syncObjects();
       select(selectedId);
     },

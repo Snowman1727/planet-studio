@@ -3,6 +3,7 @@ import { MIN_ZOOM, MAX_ZOOM } from './view.js';
 import { mixShares } from './mixed-brush.js';
 import { lineCandidates } from './line-brush.js';
 import { ringCandidates } from './ring-brush.js';
+import { colorOverrides } from './colors.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -41,6 +42,10 @@ export function parseProject(text) {
       !bounded(doc.view?.x, -1.5, 1.5) || !bounded(doc.view?.y, -100000, 100000)) fail();
   const environment = doc.version === 1 ? 'snow' : doc.settings.environment;
   if (typeof environment !== 'string' || !Object.hasOwn(ENVIRONMENTS, environment)) fail();
+  let colors = {};
+  if (Object.hasOwn(doc.settings, 'colors')) {
+    try { colors = colorOverrides(doc.settings.colors); } catch { fail(); }
+  }
   const zoom = Object.hasOwn(doc.view, 'zoom') ? doc.view.zoom : 1;
   if (!bounded(zoom, MIN_ZOOM, MAX_ZOOM)) fail();
   const rawBookmarks = Object.hasOwn(doc, 'bookmarks') ? doc.bookmarks : [];
@@ -73,7 +78,8 @@ export function parseProject(text) {
   });
   return {
     version: 2, generator: 1, name: doc.name, seed: doc.seed,
-    settings: { environment, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate },
+    settings: { environment, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate,
+      ...(Object.keys(colors).length ? { colors } : {}) },
     view: { x: doc.view.x, y: doc.view.y, zoom }, bookmarks, objects,
   };
 }
@@ -249,6 +255,19 @@ export function createStore(initial) {
     get active() { return Boolean(stroke); },
     get canUndo() { return past.length > 0; },
     get canRedo() { return future.length > 0; },
+    setColor(role, value) {
+      const next = colorOverrides({ [role]: value });
+      cancel();
+      if (project.settings.colors?.[role] === next[role]) return false;
+      project.settings.colors = { ...project.settings.colors, ...next };
+      return true;
+    },
+    resetColors() {
+      cancel();
+      if (!project.settings.colors) return false;
+      delete project.settings.colors;
+      return true;
+    },
     previewLine,
     commitLine(options) { return commitArrangement(previewLine(options)); },
     previewRing,

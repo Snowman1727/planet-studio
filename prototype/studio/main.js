@@ -17,9 +17,11 @@ import { bindBrushPresets } from './brush-presets-ui.js';
 import { validateBrushSettings } from './brush-presets.js';
 import { bindLineBrush } from './line-brush-ui.js';
 import { bindRingBrush } from './ring-brush-ui.js';
+import { resolvePalette } from './colors.js';
+import { RotateCcw } from 'lucide';
 import './style.css';
 
-createIcons({ icons: { Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle } });
+createIcons({ icons: { RotateCcw, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle } });
 const $ = (id) => document.getElementById(id);
 const canvas = $('studio-canvas');
 const stage = $('stage');
@@ -193,6 +195,7 @@ function renderError(error) {
   $('preview').disabled = true;
   $('open-bookmarks').disabled = true;
   $('erase-type').disabled = true;
+  renderColors();
   renderMix();
   renderBookmarkDialog();
   navigation?.reset();
@@ -205,6 +208,14 @@ function renderError(error) {
   document.querySelectorAll('[name="brush-shape"]').forEach(input => { input.disabled = true; });
   lineUI?.render();
   ringUI?.render();
+}
+function renderColors() {
+  const theme = resolvePalette(store.project.settings);
+  const hex = value => `#${value.toString(16).padStart(6, '0')}`;
+  $('land-color').value = hex(theme.land);
+  $('vegetation-color').value = hex(theme.pine);
+  $('land-color').disabled = $('vegetation-color').disabled = failed;
+  $('reset-colors').disabled = failed || !store.project.settings.colors;
 }
 function refresh({ fields = false } = {}) {
   const doc = store.project;
@@ -223,6 +234,7 @@ function refresh({ fields = false } = {}) {
   $('undo').disabled = !store.canUndo;
   $('redo').disabled = !store.canRedo;
   navigation?.render();
+  renderColors();
   inspector?.render();
   objectList?.render();
   if (fields) {
@@ -456,6 +468,22 @@ document.querySelectorAll('[name="environment"]').forEach((input) => {
     store.project.settings.environment = input.value;
     completeChange('environmentChanged', { environment: input.value });
   });
+});
+for (const [id, role] of [['land-color', 'land'], ['vegetation-color', 'vegetation']]) {
+  $(id).addEventListener('input', () => {
+    if (failed) return;
+    cancelStroke();
+    scene?.brush(null);
+    try {
+      if (store.setColor(role, $(id).value)) completeChange('colorsUpdated');
+    } catch { announce('invalidColors', true); renderColors(); }
+  });
+}
+$('reset-colors').addEventListener('click', () => {
+  if (failed) return;
+  cancelStroke();
+  scene?.brush(null);
+  if (store.resetColors()) completeChange('colorsReset');
 });
 for (const [id, field] of [['snow-setting', 'snow'], ['rotation-setting', 'autoRotate']]) {
   $(id).addEventListener('change', () => { cancelStroke(); store.project.settings[field] = $(id).checked; completeChange('sceneUpdated'); });
