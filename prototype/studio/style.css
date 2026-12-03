@@ -83,6 +83,7 @@ legend { padding: 0; margin-bottom: 10px; font-size: 11px; color: var(--muted); 
 .flowers-symbol { color: oklch(0.8 0.13 345); }
 .rock-symbol { color: oklch(0.77 0.035 230); }
 .mushroom-symbol { color: var(--coral); }
+.cactus-symbol { color: oklch(0.8 0.1 125); }
 .material-dot { display: none; }
 .forest-dot { background: oklch(0.65 0.12 161); }
 .house-dot { background: var(--coral); }

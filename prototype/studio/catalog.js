@@ -5,6 +5,7 @@ export const BRUSHES = Object.freeze({
   flowers: { label: '花丛', footprint: 0.05, candidates: 16000 },
   rock: { label: '岩石', footprint: 0.08, candidates: 8000 },
   mushroom: { label: '蘑菇', footprint: 0.067, candidates: 12000 },
+  cactus: { label: '仙人掌', footprint: 0.085, candidates: 10000 },
 });
 
 export const ENVIRONMENTS = Object.freeze({

@@ -4,7 +4,7 @@ import { mixShares } from './mixed-brush.js';
 export const PRESETS_KEY = 'planet-studio:brush-presets:v1';
 export const PRESET_LIMIT = 24;
 const MAX_BYTES = 64 * 1024;
-const modes = new Set(['tree', 'house', 'broadleaf', 'flowers', 'rock', 'mushroom', 'mixed']);
+const modes = new Set(['tree', 'house', 'broadleaf', 'flowers', 'rock', 'mushroom', 'cactus', 'mixed']);
 const fail = code => { throw localizedError(code); };
 const size = raw => new TextEncoder().encode(raw).byteLength;
 function nameOf(name) {

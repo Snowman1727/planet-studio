@@ -1,5 +1,12 @@
 import * as THREE from 'three';
 
+export function assetKey(object) {
+  if (object.type !== 'cactus') return object.type;
+  let hash = 2166136261;
+  for (const char of object.id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+  return `cactus:${hash % 3}`;
+}
+
 export function createAssets() {
   const material = (color, extra = {}) => new THREE.MeshStandardMaterial({
     color, flatShading: true, roughness: 0.9, ...extra,
@@ -14,12 +21,12 @@ export function createAssets() {
     cream: material(0xf3e2c4),
   };
   const parts = [];
-  function part(type, geometry, mat, position = [0, 0, 0], scale = [1, 1, 1], snow = false) {
+  function part(type, geometry, mat, position = [0, 0, 0], scale = [1, 1, 1], snow = false, key = type) {
     const local = new THREE.Object3D();
     local.position.fromArray(position);
     local.scale.fromArray(scale);
     local.updateMatrix();
-    parts.push({ type, geometry, mat, local: local.matrix.clone(), mesh: null, snow });
+    parts.push({ type, key, geometry, mat, local: local.matrix.clone(), mesh: null, snow });
   }
   part('tree', new THREE.CylinderGeometry(0.018, 0.025, 0.2, 5), materials.bark, [0, 0.1, 0]);
   for (let i = 0; i < 3; i++) {
@@ -71,5 +78,48 @@ export function createAssets() {
   }
   part('mushroom', new THREE.CylinderGeometry(0.009, 0.014, 0.07, 5), materials.cream, [0.068, 0.035, 0.025]);
   part('mushroom', new THREE.SphereGeometry(0.043, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), materials.mushroom, [0.068, 0.07, 0.025], [1, 0.75, 1]);
+
+  function cactus(variant, geometry, mat, position, scale) {
+    part('cactus', geometry, mat, position, scale, false, `cactus:${variant}`);
+  }
+  // Each silhouette uses the same conservative footprint and stable identity key.
+  cactus(0, new THREE.CylinderGeometry(0.032, 0.041, 0.38, 8), materials.leaf, [0, 0.19, 0]);
+  cactus(0, new THREE.SphereGeometry(0.032, 8, 4), materials.leafTip, [0, 0.38, 0]);
+  for (const [x, y, h] of [[-0.095, 0.15, 0.14], [0.1, 0.23, 0.16]]) {
+    cactus(0, new THREE.CylinderGeometry(0.023, 0.027, Math.abs(x), 6).rotateZ(Math.PI / 2),
+      materials.leaf, [x / 2, y, 0]);
+    cactus(0, new THREE.CylinderGeometry(0.023, 0.027, h, 6), materials.leaf, [x, y + h / 2, 0]);
+    cactus(0, new THREE.SphereGeometry(0.023, 6, 4), materials.leafTip, [x, y + h, 0]);
+  }
+  for (const [x, z] of [[0, 0.036], [0.031, -0.018], [-0.031, -0.018]]) {
+    cactus(0, new THREE.CylinderGeometry(0.002, 0.003, 0.31, 3), materials.leafTip, [x, 0.19, z]);
+  }
+
+  cactus(1, new THREE.SphereGeometry(0.105, 10, 6), materials.leaf, [0, 0.105, 0], [1, 1.15, 1]);
+  cactus(1, new THREE.SphereGeometry(0.052, 8, 5), materials.leafTip, [0.08, 0.048, 0.04]);
+  for (let i = 0; i < 8; i++) {
+    const angle = i / 8 * Math.PI * 2;
+    const x = Math.cos(angle) * 0.096, z = Math.sin(angle) * 0.096;
+    cactus(1, new THREE.SphereGeometry(0.009, 4, 4), materials.leafTip, [x, 0.105, z], [1, 8, 1]);
+    cactus(1, new THREE.ConeGeometry(0.003, 0.022, 3).rotateZ(Math.PI / 2).rotateY(-angle),
+      materials.cream, [x * 1.12, 0.11, z * 1.12]);
+  }
+  for (let i = 0; i < 5; i++) {
+    const angle = i / 5 * Math.PI * 2;
+    cactus(1, new THREE.OctahedronGeometry(0.022), materials.petals,
+      [Math.cos(angle) * 0.021, 0.23, Math.sin(angle) * 0.021], [1, 0.45, 1]);
+  }
+  cactus(1, new THREE.SphereGeometry(0.012, 5, 3), materials.pollen, [0, 0.239, 0]);
+
+  for (const [x, y, width, height] of [[0, 0.095, 0.06, 0.1], [-0.065, 0.23, 0.058, 0.085], [0.07, 0.25, 0.058, 0.09], [0.08, 0.37, 0.045, 0.065]]) {
+    cactus(2, new THREE.SphereGeometry(1, 8, 6), materials.leaf, [x, y, 0], [width, height, 0.022]);
+    for (const side of [-1, 1]) {
+      for (const dy of [-0.025, 0.025]) {
+        cactus(2, new THREE.ConeGeometry(0.0035, 0.017, 3).rotateX(side * Math.PI / 2),
+          materials.cream, [x, y + dy, side * 0.025]);
+      }
+    }
+  }
+  cactus(2, new THREE.IcosahedronGeometry(0.017, 0), materials.petalsAlt, [0.08, 0.439, 0]);
   return { parts, materials };
 }

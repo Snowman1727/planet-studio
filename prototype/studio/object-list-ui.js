@@ -1,8 +1,8 @@
-import { createIcons, Trees, House, TreeDeciduous, Flower2, Mountain, Umbrella, LockKeyhole, ArrowUpRight } from 'lucide';
+import { createIcons, Trees, House, TreeDeciduous, Flower2, Mountain, Umbrella, Sprout, LockKeyhole, ArrowUpRight } from 'lucide';
 import { objectPage } from './object-list.js';
 import { t } from './i18n.js';
 
-const symbols = { tree: 'trees', house: 'house', broadleaf: 'tree-deciduous', flowers: 'flower-2', rock: 'mountain', mushroom: 'umbrella' };
+const symbols = { tree: 'trees', house: 'house', broadleaf: 'tree-deciduous', flowers: 'flower-2', rock: 'mountain', mushroom: 'umbrella', cactus: 'sprout' };
 
 export function bindObjectList({ getObjects, getLocale, getSelected, enabled, onOpen, onSelect }) {
   const $ = (id) => document.getElementById(id);
@@ -57,7 +57,7 @@ export function bindObjectList({ getObjects, getLocale, getSelected, enabled, on
       row.append(button);
       list.append(row);
     }
-    createIcons({ icons: { Trees, House, TreeDeciduous, Flower2, Mountain, Umbrella, LockKeyhole, ArrowUpRight }, nameAttr: 'data-object-icon' });
+    createIcons({ icons: { Trees, House, TreeDeciduous, Flower2, Mountain, Umbrella, Sprout, LockKeyhole, ArrowUpRight }, nameAttr: 'data-object-icon' });
   }
   $('open-objects').addEventListener('click', () => {
     onOpen();

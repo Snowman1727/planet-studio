@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 import { BRUSHES } from './catalog.js';
 import { resolvePalette } from './colors.js';
-import { createAssets } from './assets.js';
+import { createAssets, assetKey } from './assets.js';
 import { localizedError } from './i18n.js';
 import { imageOptions, fitImageDistance } from './export.js';
 import { cameraDistance, clampZoom } from './view.js';
@@ -121,8 +121,8 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         world.add(p.mesh);
       }
     }
-    const counts = Object.fromEntries(Object.keys(BRUSHES).map((type) => [type, 0]));
-    instanceIds = Object.fromEntries(Object.keys(BRUSHES).map((type) => [type, []]));
+    const counts = Object.fromEntries(parts.map(p => [p.key, 0]));
+    instanceIds = Object.fromEntries(parts.map(p => [p.key, []]));
     for (const object of doc.objects) {
       normal.fromArray(object.direction).normalize();
       objectTransform.position.copy(normal).multiplyScalar(height(normal) - 0.012);
@@ -131,15 +131,16 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       objectTransform.scale.setScalar(object.scale);
       objectTransform.updateMatrix();
       placed.copy(objectTransform.matrix);
-      const n = counts[object.type]++;
-      instanceIds[object.type].push(object.id);
+      const key = assetKey(object);
+      const n = counts[key]++;
+      instanceIds[key].push(object.id);
       for (const p of parts) {
-        if (p.type === object.type) p.mesh.setMatrixAt(n, matrix.multiplyMatrices(placed, p.local));
+        if (p.key === key) p.mesh.setMatrixAt(n, matrix.multiplyMatrices(placed, p.local));
       }
     }
     for (const p of parts) {
       if (!p.mesh) continue;
-      p.mesh.count = counts[p.type];
+      p.mesh.count = counts[p.key];
       p.mesh.visible = !p.snow || environment === 'snow';
       p.mesh.instanceMatrix.needsUpdate = true;
       p.mesh.computeBoundingSphere();
@@ -220,7 +221,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       arrangement.add(marker);
     }
     for (const p of parts) {
-      const matching = objects.filter(object => object.type === p.type);
+      const matching = objects.filter(object => assetKey(object) === p.key);
       if (!matching.length || p.snow && environment !== 'snow') continue;
       const material = p.mat.clone();
       material.transparent = true; material.opacity = 0.48; material.depthWrite = false;
@@ -360,7 +361,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       const hit = raycaster.intersectObjects([land, ...meshes.map((part) => part.mesh)], false)[0];
       if (!hit || hit.object === land) return null;
       const part = meshes.find((part) => part.mesh === hit.object);
-      return instanceIds[part.type][hit.instanceId] ?? null;
+      return instanceIds[part.key][hit.instanceId] ?? null;
     },
     select,
     brush,

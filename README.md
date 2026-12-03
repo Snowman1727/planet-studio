@@ -30,7 +30,8 @@ for a personal website, portfolio, or creative experiment.
 
 | | What you can create |
 | --- | --- |
-| **Region brushes** | Paint pine forests, cabins, broadleaf trees, flower patches, rocks, and mushrooms. Adjust brush radius and density to shape each area. |
+| **Region brushes** | Paint pine forests, cabins, broadleaf trees, flower patches, rocks, mushrooms and cacti. Adjust brush radius and density to shape each area. |
+| **Desert plants** | One cactus brush mixes branching saguaro, flowering barrel and prickly-pear silhouettes. Stable identities preserve each shape through edits, saves and offline exports. |
 | **Mixed ecology brush** | Paint pine trees, flowers and rocks together with adjustable relative weights, shared safe spacing and whole-stroke undo. |
 | **Brush presets** | Save named brush configurations, reapply radius, density and mix weights, and rename or delete presets across sessions. |
 | **Line arrangements** | Preview a row of any single decoration along the short arc between two points. Adjust spacing, confirm once, and undo the entire row. |
@@ -40,7 +41,7 @@ for a personal website, portfolio, or creative experiment.
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
 | **Editable projects** | Undo or redo complete strokes, erase regions, recover a local draft, and save or import JSON projects. |
-| **Selective eraser** | Clear all objects in an area, or remove only pine trees, cabins, broadleaf trees, flowers, rocks or mushrooms. Other types stay untouched. |
+| **Selective eraser** | Clear all objects in an area, or remove only pine trees, cabins, broadleaf trees, flowers, rocks, mushrooms or cacti. Other types stay untouched. |
 | **Individual object editing** | Select a decoration, drag it across the globe, or precisely edit its coordinates, heading and size. Safe spacing and one-action undo keep changes controlled. |
 | **Object locking** | Protect selected decorations from moving, resizing, deletion and erasing while continuing to paint around them. Locks travel with your project. |
 | **Object list** | Filter by type, search IDs and locate decorations on any side of the globe. Paginated results stay responsive with 2,000 objects. |
@@ -52,7 +53,7 @@ for a personal website, portfolio, or creative experiment.
 ## Create Your Planet
 
 **Colors** below the environment controls provides native terrain and vegetation
-swatches. Vegetation recolors pine/broadleaf foliage and flower stems, with derived
+swatches. Vegetation recolors pine/broadleaf foliage, cactus bodies and flower stems, with derived
 highlights; petals, snow caps, rocks, mushrooms, buildings and lighting retain their
 environment colors. Changes apply to existing and newly painted objects without
 moving them. Explicit overrides stay when switching environments; the reset icon
@@ -63,6 +64,16 @@ Legacy files without `settings.colors` keep their original appearance. Overrides
 are optional six-digit hex strings under `land` and/or `vegetation`; malformed
 maps reject the import rather than silently lose colors. Older editor builds may
 discard this optional schema2 field when saving.
+
+Choose **Cactus** to paint three procedural desert-plant forms together, in any
+environment. Body colors follow the vegetation palette; spines and flowers retain
+their own material roles. Cacti do not receive snow caps. Shape is derived from
+the immutable saved ID, so moving, rotating, resizing or reordering a plant never
+rerolls it. JSON, drafts, the library, PNG and offline HTML retain the result.
+Cactus also works with line/ring arrangements, brush presets, object editing,
+locking, the object-list filter and selective erasing. Existing schema1/2 projects
+remain unchanged; current schema2 files can include `type: "cactus"`. Older editor
+builds do not support this new type and reject those files.
 
 1. **Start with a blank globe or template.** Open the template button in the toolbar to load a forest, village, or desert composition; replacing unsaved work asks for confirmation. You can also start blank and choose snow, grassland, or desert.
 2. **Paint the landscape.** Select a brush, adjust its radius and density, and drag across the surface. Use the rotation tool to reach another side.
