@@ -2,7 +2,7 @@
 
 - 计划日期：2026-11-27；实际开发日期：2026-12-03，Asia/Shanghai。
 - 顺延最早未完成项，当日仅 Day16，不提前开发秋日环境。
-- 状态：本地完整验收通过，等待独立审查、部署与线上验收。
+- 状态：独立审查、功能部署与真实线上验收通过，已发布。
 
 ## 交付内容
 
@@ -60,7 +60,9 @@ JSON/恢复/作品库/实际 HTML 数据、画笔预设、直线/环形及容量
   不声称 Safari/Firefox 或手机实机通过。
 
 完整既有配色回归 **99/99**、环形 **127/127**、直线 **128/128**，
-合计本地浏览器 **467/467**。
+另补充容量 **9/9**：2,000 株最大尺寸仙人掌真实 WebGL、24 行分页、
+满额落笔不新增、清空全部实例分组、切换旧房屋后再次清空无残留像素。
+合计本地浏览器 **476/476**。
 
 QA 脚本先纠正 `[data-mode]` 同时匹配按钮和 stage 的定位问题。
 像素引导拾取须点 texel 中心：同一掌片边缘像素(611,633)，偏移0未命中，
@@ -75,16 +77,35 @@ QA 脚本先纠正 `[data-mode]` 同时匹配按钮和 stage 的定位问题。
 
 ## 审查与部署
 
-待独立审查、精确 SHA 的 Actions/公开版本/真实线上验收后记录；
-仅本地通过或推送成功不标记 published。
+独立审查覆盖 `9333794..d709313`，重新运行 **181/181**；六种旧资产的几何、
+局部变换与材质逐项比对基线一致。三种仙人掌最大尺寸角半径
+0.0654/0.0805/0.0666，均小于安全上限0.102。无 Critical/Important，
+三项决策均接受，无搁置判断。
+
+延后 Minor：`tests/studio-cactus.test.js` 尚未用固定普通/排列 ID 外形映射
+夹具锁定哈希算法；当前稳定性正确，但未来算法误改可能改变旧作品外形。
+按审查流程记录，不在本次追加修改。
+
+功能提交 `d70931358a75eb775e4d20e82b427f1db9738d86`，
+Actions <https://github.com/Snowman1727/planet-studio/actions/runs/47014056420>
+成功，公开 `release.json` 精确匹配，构建时间 `2026-12-03T01:44:40.557Z`。
+真实线上 **114/114**（主验收102、补充12）通过，覆盖上述绘制/拾取/存取/
+离线HTML/PNG/中英文多尺寸路径；亲自检查线上中文桌面、英文360截图。
+
+首次线上脚本被关闭的浏览器上下文中断，未计通过；后续确认主标签变为
+`about:blank`，其直接重试因此等待 ready 超时。重新导航精确版本后，
+完整102项和补充12项通过，无产品修改；不将环境中断宣称为产品修复。
+发布记录提交部署后的精确 SHA 冒烟证据由忽略目录日志保留，避免报告自引用提交。
 
 ## QA 产物
 
 被忽略的 `output/playwright/`：`verify-day16-cactus.cjs`、
-`verify-day16-extra.cjs`、`day16-red.log`、`day16-green.log`、
+`verify-day16-extra.cjs`、`verify-day16-capacity.cjs`、`verify-day16-final.cjs`、
+`day16-red.log`、`day16-green.log`、
 `day16-precommit-tests.log`、`day16-precommit-build.log`、`day16-browser.log`、
 `day16-extra.log`、`day16-{colors,ring,line}-regression.log`、
 `day16-{locale}-{width}.png`、`day16-natural-desert.png`、各外形及离线截图，
+`day16-capacity.log`、`day16-live-browser-verified.log`、`day16-live-extra.log`、
 实际下载 JSON/PNG/HTML 和拾取诊断记录。不提交公开仓库。
 
 ## 前次发布核对

@@ -44,6 +44,6 @@ Extend existing brush button, counts, selective eraser, object filter, brush pre
 - [x] New8/8 RED: missing cactus brush/recipe/assetKey/preset and schema2 rejection. Includes generation, safe geometry, identity, occupancy, editing/history, compatibility, persistence and arrangements.
 - [x] Implement catalog/assets/renderer/UI integration; model/main already catalog-driven. Full181/181 GREEN, unchanged173baseline.
 - [x] Bilingual README/report; full tests, build, whitespace PASS, existing bundle warning only.
-- [x] Actual production Chromium both languages/four dimensions; new101+extra12+colors99+ring127+line128=467/467. Mouse/touch/keyboard, precise picking, geometry/pixels, locks/erase/history/presets, recovery/library/import, downloaded JSON/PNG/offline HTML with zeroHTTP and exactRGB match. Inspected screenshots, zero errors.
-- [ ] One fresh whole-range independent review; grade findings by user effect, one TDD fix pass for Important/Critical, ledger minors/rulings.
+- [x] Actual production Chromium both languages/four dimensions; new101+extra12+capacity9+colors99+ring127+line128=476/476. Mouse/touch/keyboard, precise picking, geometry/pixels, locks/erase/history/presets, recovery/library/import, downloaded JSON/PNG/offline HTML with zeroHTTP and exactRGB match. Inspected screenshots, zero errors.
+- [x] One fresh whole-range independent review; no Critical/Important, fixed-ID mapping fixture Minor deferred and documented. All three rulings accepted, no declined judgments.
 - [ ] Noreply commit, fresh fetch, normal push; exactSHA Actions/marker and real online acceptance. Then record actual date/commit/workflow and published; commit records, confirm their deployment and exactSHA browser smoke. Stop owned preview and close QA browser.
