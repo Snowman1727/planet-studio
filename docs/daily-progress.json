@@ -165,7 +165,16 @@
       "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/47014056420",
       "report": "docs/daily-reports/day-16.md"
     },
-    { "day": 17, "scheduledDate": "2026-11-28", "feature": "秋日环境", "status": "pending" },
+    {
+      "day": 17,
+      "scheduledDate": "2026-11-28",
+      "feature": "秋日环境",
+      "status": "published",
+      "completedDate": "2026-12-05",
+      "commit": "c80873a5cfbf01c7530edc4532a1e255e261b882",
+      "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/47468060388",
+      "report": "docs/daily-reports/day-17.md"
+    },
     { "day": 18, "scheduledDate": "2026-11-29", "feature": "建筑变体", "status": "pending" },
     { "day": 19, "scheduledDate": "2026-11-30", "feature": "一键生成星球", "status": "pending" },
     { "day": 20, "scheduledDate": "2026-12-01", "feature": "昼夜场景", "status": "pending" },
