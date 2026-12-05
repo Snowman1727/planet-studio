@@ -37,7 +37,7 @@ for a personal website, portfolio, or creative experiment.
 | **Line arrangements** | Preview a row of any single decoration along the short arc between two points. Adjust spacing, confirm once, and undo the entire row. |
 | **Ring arrangements** | Choose a spherical center, radius and spacing to preview a closed ring. Confirm once and undo the whole arrangement. |
 | **Example templates** | Start from a woodland garden, hillside village, or dune outpost. Every object remains editable. |
-| **Three environments** | Switch between snow, grassland, and desert. Terrain colors, vegetation, and lighting change without moving your objects. |
+| **Four environments** | Switch between snow, grassland, desert, and autumn. Terrain colors, vegetation, and lighting change without moving your objects. |
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
 | **Editable projects** | Undo or redo complete strokes, erase regions, recover a local draft, and save or import JSON projects. |

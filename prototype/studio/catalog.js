@@ -27,4 +27,10 @@ export const ENVIRONMENTS = Object.freeze({
     pine: 0x617b51, tip: 0x9da56c, leaf: 0x7b8f55, leafTip: 0xb9bb7c,
     rock: 0xa86850, petals: 0xeea25f, petalsAlt: 0xd37a80, mushroom: 0xb87a57,
   },
+  autumn: {
+    label: '秋日', land: 0xb56a42, shade: 0x6d3f35,
+    ambient: 0xffe2c2, groundLight: 0x3d2d35, sunlight: 0xffd3a0, rim: 0xe39a72,
+    pine: 0x8a5a32, tip: 0xd08a45, leaf: 0x8a5a32, leafTip: 0xd08a45,
+    rock: 0x8d7468, petals: 0xe07a55, petalsAlt: 0xc96b78, mushroom: 0xd46b4e,
+  },
 });

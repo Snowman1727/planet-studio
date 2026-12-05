@@ -179,6 +179,7 @@ const messages = {
   snow: ['雪原', 'Snow'],
   grass: ['草地', 'Grassland'],
   desert: ['沙漠', 'Desert'],
+  autumn: ['秋日', 'Autumn'],
   snowfall: ['飘雪', 'Snowfall'],
   autoRotate: ['自动旋转', 'Auto-rotate'],
   objects: ['物件', 'Objects'],

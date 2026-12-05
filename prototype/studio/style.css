@@ -142,7 +142,7 @@ input[type="range"]:last-child { margin-bottom: 0; }
 .line-actions .primary-button { min-width: 0; flex: 1; white-space: normal; }
 .line-actions .icon-button { color: var(--coral); }
 .environment-options legend { margin-bottom: 10px; }
-.environment-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+.environment-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
 .environment-choice { position: relative; min-width: 0; height: 36px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px; border: 1px solid var(--line); border-radius: 4px; font-size: 11px; cursor: pointer; }
 .environment-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .environment-choice:has(:checked) { border-color: var(--accent); background: var(--raised); color: var(--ink); }
@@ -152,6 +152,7 @@ input[type="range"]:last-child { margin-bottom: 0; }
 .swatch-snow { background: oklch(0.9 0.025 185); }
 .swatch-grass { background: oklch(0.67 0.12 140); }
 .swatch-desert { background: oklch(0.76 0.1 65); }
+.swatch-autumn { background: oklch(0.62 0.13 42); }
 .check-row { display: flex; justify-content: space-between; align-items: center; height: 34px; font-size: 12px; color: var(--muted); }
 input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; margin: 0; }
 .composition { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted); }
@@ -314,6 +315,7 @@ body[data-preview="true"] .scene-label .status-dot { background: var(--coral); }
   .mode-button .tool-symbol { width: 21px; height: 21px; }
   .mode-button .tool-symbol svg { width: 20px; height: 20px; }
   .material-dot { display: none; }
+  .environment-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brush-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; border: 0; padding: 0 3px; margin-top: 14px; }
   .arrangement-options, .line-options, .ring-options { margin-top: 12px; }
   .arrangement-options legend, .line-options > legend, .ring-options > legend { display: none; }
