@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 export function assetKey(object) {
+  if (object.type === 'house' && (object.variant === 1 || object.variant === 2)) return `house:${object.variant}`;
   if (object.type !== 'cactus') return object.type;
   let hash = 2166136261;
   for (const char of object.id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
@@ -49,6 +50,16 @@ export function createAssets() {
   part('house', new THREE.BoxGeometry(0.065, 0.06, 0.015), materials.window, [0.064, 0.13, 0.13]);
   part('house', new THREE.BoxGeometry(0.006, 0.065, 0.018), materials.bark, [0.064, 0.13, 0.14]);
   part('house', new THREE.BoxGeometry(0.07, 0.006, 0.018), materials.bark, [0.064, 0.13, 0.14]);
+  part('house', new THREE.CylinderGeometry(0.11, 0.12, 0.16, 8), materials.wood, [0, 0.08, 0], [1, 1, 1], false, 'house:1');
+  part('house', new THREE.ConeGeometry(0.145, 0.16, 8), materials.roof, [0, 0.22, 0], [1, 1, 1], false, 'house:1');
+  part('house', new THREE.ConeGeometry(0.12, 0.08, 8), materials.snow, [0, 0.28, 0], [1, 1, 1], true, 'house:1');
+  part('house', new THREE.BoxGeometry(0.045, 0.09, 0.02), materials.bark, [0, 0.05, 0.12], [1, 1, 1], false, 'house:1');
+  part('house', new THREE.BoxGeometry(0.04, 0.04, 0.02), materials.window, [0.06, 0.11, 0.105], [1, 1, 1], false, 'house:1');
+  part('house', new THREE.BoxGeometry(0.3, 0.13, 0.16), materials.wood, [0, 0.065, 0], [1, 1, 1], false, 'house:2');
+  part('house', new THREE.BoxGeometry(0.32, 0.07, 0.18), materials.roof, [0, 0.15, 0], [1, 1, 1], false, 'house:2');
+  part('house', new THREE.BoxGeometry(0.26, 0.025, 0.12), materials.snow, [0, 0.19, 0], [1, 1, 1], true, 'house:2');
+  part('house', new THREE.BoxGeometry(0.045, 0.1, 0.045), materials.bark, [0.09, 0.2, 0], [1, 1, 1], false, 'house:2');
+  part('house', new THREE.BoxGeometry(0.06, 0.08, 0.02), materials.window, [-0.04, 0.07, 0.09], [1, 1, 1], false, 'house:2');
 
   part('broadleaf', new THREE.CylinderGeometry(0.024, 0.04, 0.3, 5), materials.bark, [0, 0.15, 0]);
   part('broadleaf', new THREE.IcosahedronGeometry(0.155, 0), materials.leaf, [-0.02, 0.37, 0], [1.05, 1.18, 0.95]);

@@ -30,7 +30,7 @@ for a personal website, portfolio, or creative experiment.
 
 | | What you can create |
 | --- | --- |
-| **Region brushes** | Paint pine forests, cabins, broadleaf trees, flower patches, rocks, mushrooms and cacti. Adjust brush radius and density to shape each area. |
+| **Region brushes** | Paint pine forests, cabins, broadleaf trees, flower patches, rocks, mushrooms and cacti. Adjust brush radius and density to shape each area. New cabins mix a classic cottage, a round hut and a long barn; saved variants stay fixed, and older cabins keep their original shape. |
 | **Desert plants** | One cactus brush mixes branching saguaro, flowering barrel and prickly-pear silhouettes. Stable identities preserve each shape through edits, saves and offline exports. |
 | **Mixed ecology brush** | Paint pine trees, flowers and rocks together with adjustable relative weights, shared safe spacing and whole-stroke undo. |
 | **Brush presets** | Save named brush configurations, reapply radius, density and mix weights, and rename or delete presets across sessions. |

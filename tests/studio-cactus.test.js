@@ -54,7 +54,8 @@ test('three cactus recipes are visibly distinct and every transformed vertex fit
       signatures.push(JSON.stringify(signature));
     }
     assert.equal(new Set(signatures).size, 3, 'silhouettes must not be copies');
-    for (const part of parts.filter(p => p.type !== 'cactus')) assert.equal(part.key, part.type);
+    for (const part of parts.filter(p => !['cactus', 'house'].includes(p.type))) assert.equal(part.key, part.type);
+    for (const part of parts.filter(p => p.type === 'house')) assert.ok(['house', 'house:1', 'house:2'].includes(part.key));
   } finally {
     new Set(parts.map(p => p.geometry)).forEach(g => g.dispose());
     Object.values(materials).forEach(m => m.dispose());

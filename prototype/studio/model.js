@@ -69,11 +69,13 @@ export function parseProject(text) {
         !object.direction.every((n) => bounded(n, -1, 1)) ||
         Math.abs(Math.hypot(...object.direction) - 1) > 0.0001 ||
         !bounded(object.scale, 0.75, 1.2) || !bounded(object.heading, 0, Math.PI * 2) ||
-        (Object.hasOwn(object, 'locked') && typeof object.locked !== 'boolean')) fail();
+        (Object.hasOwn(object, 'locked') && typeof object.locked !== 'boolean') ||
+        (Object.hasOwn(object, 'variant') && (doc.version === 1 || object.type !== 'house' || ![0, 1, 2].includes(object.variant)))) fail();
     ids.add(object.id);
     return {
       id: object.id, type: object.type, direction: [...object.direction], scale: object.scale, heading: object.heading,
       ...(object.locked ? { locked: true } : {}),
+      ...(Object.hasOwn(object, 'variant') ? { variant: object.variant } : {}),
     };
   });
   return {
@@ -109,6 +111,7 @@ function candidates(seed, type, mix = null) {
       scale: 0.75 + hash(base + 17) * 0.45,
       heading: hash(base + 29) * Math.PI * 2,
       chance: hash(base + 41),
+      ...(selected === 'house' ? { variant: Math.floor(hash(base + 91) * 3) } : {}),
     };
   }).sort((a, b) => a.chance - b.chance);
 }

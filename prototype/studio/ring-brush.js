@@ -32,6 +32,7 @@ export function ringCandidates(options) {
   const objects = Array.from({ length: count }, (_, i) => ({
     id: `ring:${seed}:${type}:${key.toString(16)}:${i}`, type, direction: point(TAU * i / count), scale: 1,
     heading: ((Math.imul(key ^ i, 0x9e3779b1) >>> 0) / 4294967296) * TAU,
+    ...(type === 'house' ? { variant: (Math.imul(key ^ i, 0x85ebca6b) >>> 0) % 3 } : {}),
   }));
   const points = Array.from({ length: 128 }, (_, i) => point(TAU * i / 128));
   points.push([...points[0]]);

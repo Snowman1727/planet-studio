@@ -29,6 +29,7 @@ export function lineCandidates(options) {
     id: `line:${seed}:${type}:${key.toString(16)}:${i}`,
     type, direction: point(Math.min(arc, i * spacing * DEG)), scale: 1,
     heading: ((Math.imul(key ^ i, 0x9e3779b1) >>> 0) / 4294967296) * Math.PI * 2,
+    ...(type === 'house' ? { variant: (Math.imul(key ^ i, 0x85ebca6b) >>> 0) % 3 } : {}),
   }));
   return { objects, arc, points: Array.from({ length: 65 }, (_, i) => point(arc * i / 64)) };
 }
