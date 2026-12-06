@@ -175,7 +175,16 @@
       "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/47468060388",
       "report": "docs/daily-reports/day-17.md"
     },
-    { "day": 18, "scheduledDate": "2026-11-29", "feature": "建筑变体", "status": "pending" },
+    {
+      "day": 18,
+      "scheduledDate": "2026-11-29",
+      "feature": "建筑变体",
+      "status": "published",
+      "completedDate": "2026-12-06",
+      "commit": "60c495a3cea719c81a7d74d0c28b3d7796f414e1",
+      "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/47591535869",
+      "report": "docs/daily-reports/day-18.md"
+    },
     { "day": 19, "scheduledDate": "2026-11-30", "feature": "一键生成星球", "status": "pending" },
     { "day": 20, "scheduledDate": "2026-12-01", "feature": "昼夜场景", "status": "pending" },
     { "day": 21, "scheduledDate": "2026-12-02", "feature": "光照控制", "status": "pending" },
