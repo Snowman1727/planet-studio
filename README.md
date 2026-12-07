@@ -37,7 +37,7 @@ for a personal website, portfolio, or creative experiment.
 | **Line arrangements** | Preview a row of any single decoration along the short arc between two points. Adjust spacing, confirm once, and undo the entire row. |
 | **Ring arrangements** | Choose a spherical center, radius and spacing to preview a closed ring. Confirm once and undo the whole arrangement. |
 | **Example templates** | Start from a woodland garden, hillside village, or dune outpost. Every object remains editable. |
-| **One-click planets** | Choose forest, village, or desert with an integer seed and generate a complete editable layout. The same theme and seed reproduce the same planet, different seeds explore new compositions, and a nonempty project is protected by replacement confirmation. |
+| **One-click planets** | Choose forest, village, or desert with an integer seed and generate a complete editable layout. The same theme and seed reproduce the same planet within the current build, different seeds explore new compositions, and a nonempty project is protected by replacement confirmation. |
 | **Four environments** | Switch between snow, grassland, desert, and autumn. Terrain colors, vegetation, and lighting change without moving your objects. |
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
@@ -94,9 +94,11 @@ JSON and offline HTML retain the final objects, with no new file format or playe
 
 Open the magic-wand button in the top toolbar, choose **Forest**, **Village**, or
 **Desert**, and enter a seed from **0 to 4,294,967,295**. The generator places a
-complete editable scene using the existing brushes and spacing rules. Keep the
-same theme and seed to reproduce the exact layout, use the shuffle button to
-explore another composition, or enter a known seed to return to it later.
+complete editable scene using the existing brushes and spacing rules. In the
+same build, keep the theme and seed to reproduce the exact layout; use the
+shuffle button to explore another composition, or enter a known seed to return
+to it later. A future brush-algorithm change may produce a different layout from
+the same seed.
 Replacing any nonempty planet always asks for confirmation, even when that
 planet was already saved; the dialog can export a JSON backup first.
 
@@ -351,7 +353,8 @@ tests/                 Model, geometry, and export tests
   empty list; invalid names, camera values or over-eight lists are rejected.
 - One-click generation adds no project fields. Generated output remains an
   ordinary schema 2 planet; the theme, seed, and generator form state are not
-  stored. The same theme and seed reproduce the exact object layout.
+  stored. The same theme and seed reproduce the exact object layout within the
+  same build; future brush-algorithm changes may alter generated results.
 - Snowfall preferences are preserved across environments and take effect
   when returning to snow.
 
