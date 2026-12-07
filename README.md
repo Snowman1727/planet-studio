@@ -37,6 +37,7 @@ for a personal website, portfolio, or creative experiment.
 | **Line arrangements** | Preview a row of any single decoration along the short arc between two points. Adjust spacing, confirm once, and undo the entire row. |
 | **Ring arrangements** | Choose a spherical center, radius and spacing to preview a closed ring. Confirm once and undo the whole arrangement. |
 | **Example templates** | Start from a woodland garden, hillside village, or dune outpost. Every object remains editable. |
+| **One-click planets** | Choose forest, village, or desert with an integer seed and generate a complete editable layout. The same theme and seed reproduce the same planet, different seeds explore new compositions, and a nonempty project is protected by replacement confirmation. |
 | **Four environments** | Switch between snow, grassland, desert, and autumn. Terrain colors, vegetation, and lighting change without moving your objects. |
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
@@ -75,7 +76,7 @@ locking, the object-list filter and selective erasing. Existing schema1/2 projec
 remain unchanged; current schema2 files can include `type: "cactus"`. Older editor
 builds do not support this new type and reject those files.
 
-1. **Start with a blank globe or template.** Open the template button in the toolbar to load a forest, village, or desert composition; replacing unsaved work asks for confirmation. You can also start blank and choose snow, grassland, or desert.
+1. **Start with a blank globe, template, or generated planet.** Open the template button in the toolbar to load a forest, village, or desert composition; replacing unsaved work asks for confirmation. You can also start blank and choose snow, grassland, or desert.
 2. **Paint the landscape.** Select a brush, adjust its radius and density, and drag across the surface. Use the rotation tool to reach another side.
 3. **Refine the composition.** Mix brushes, erase regions, and undo or redo strokes. With the eraser selected, choose **Erase objects** to target all objects or one type. Changing the target cancels an unfinished stroke; a completed stroke undoes as one action. The target is a temporary tool setting, not part of the project. Switching environments preserves the arrangement.
 
@@ -88,6 +89,21 @@ same layout. Changing a weight cancels an unfinished stroke. Weights last only
 for the current session and reset on reload unless saved as a brush preset;
 JSON and offline HTML retain the final objects, with no new file format or player requirement.
 4. **Save and share.** Save to the local library or download JSON to keep editing later. Export HTML when your planet is ready to display.
+
+### Generate a Complete Planet
+
+Open the magic-wand button in the top toolbar, choose **Forest**, **Village**, or
+**Desert**, and enter a seed from **0 to 4,294,967,295**. The generator places a
+complete editable scene using the existing brushes and spacing rules. Keep the
+same theme and seed to reproduce the exact layout, use the shuffle button to
+explore another composition, or enter a known seed to return to it later.
+Replacing any nonempty planet always asks for confirmation, even when that
+planet was already saved; the dialog can export a JSON backup first.
+
+The generator itself adds no fields to the project format. Its result is an
+ordinary schema-2 project, so object editing, locks, selective erasing, history,
+recovery, the local library, JSON, PNG, and offline HTML all behave normally.
+Theme and seed controls are transient and are not stored as generator settings.
 
 Choose **Select** to click a decoration and drag it along the surface. A gold
 outline marks its footprint. The inline inspector offers latitude, longitude,
@@ -259,6 +275,7 @@ your composition, saved view or undo history.
 | --- | --- |
 | Paint or erase | Drag on the globe with the selected brush |
 | Open example templates | Click the template icon in the top toolbar, then choose a world |
+| Generate a complete planet | Click the magic-wand icon in the top toolbar, choose a theme and seed, then generate |
 | Manage local projects | Open the library icon in the top toolbar |
 | Save / apply brush presets | Open Brush presets below the tool grid |
 | Rotate | Select the rotation tool, then drag |
@@ -332,6 +349,9 @@ tests/                 Model, geometry, and export tests
   may discard zoom when saving.
 - `bookmarks` is an optional schema 2 list. Older schema 1/2 files open with an
   empty list; invalid names, camera values or over-eight lists are rejected.
+- One-click generation adds no project fields. Generated output remains an
+  ordinary schema 2 planet; the theme, seed, and generator form state are not
+  stored. The same theme and seed reproduce the exact object layout.
 - Snowfall preferences are preserved across environments and take effect
   when returning to snow.
 

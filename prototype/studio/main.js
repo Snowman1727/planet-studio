@@ -1,4 +1,4 @@
-import { createIcons, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle } from 'lucide';
+import { createIcons, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle, WandSparkles, Shuffle } from 'lucide';
 import playerRuntime from 'virtual:planet-player';
 import { createProject, createStore, parseProject, MAX_OBJECTS, MAX_FILE_BYTES, BOOKMARK_LIMIT } from './model.js';
 import { createScene } from './scene.js';
@@ -17,11 +17,12 @@ import { bindBrushPresets } from './brush-presets-ui.js';
 import { validateBrushSettings } from './brush-presets.js';
 import { bindLineBrush } from './line-brush-ui.js';
 import { bindRingBrush } from './ring-brush-ui.js';
+import { bindGenerator } from './generator-ui.js';
 import { resolvePalette } from './colors.js';
 import { RotateCcw } from 'lucide';
 import './style.css';
 
-createIcons({ icons: { RotateCcw, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle } });
+createIcons({ icons: { RotateCcw, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle, WandSparkles, Shuffle } });
 const $ = (id) => document.getElementById(id);
 const canvas = $('studio-canvas');
 const stage = $('stage');
@@ -47,6 +48,7 @@ let objectList;
 let presetsUI;
 let lineUI;
 let ringUI;
+let generatorUI;
 const activeArrangement = () => lineUI?.active ? lineUI : ringUI?.active ? ringUI : null;
 let mode = 'tree';
 let previewing = false;
@@ -142,6 +144,7 @@ function renderLanguage() {
   renderMix();
   lineUI?.render();
   ringUI?.render();
+  generatorUI?.render();
 }
 function renderBookmarkDialog() {
   const bookmarks = store.project.bookmarks;
@@ -313,6 +316,16 @@ ringUI = bindRingBrush({
   enabled: () => !failed && !previewing && Object.hasOwn(BRUSHES, mode),
   onStart: () => { cancelGesture(); scene?.freeze(); scene?.brush(null); },
   onComplete: completeChange, announce,
+});
+generatorUI = bindGenerator({
+  getLocale: () => locale,
+  onOpen: () => {
+    cancelStroke();
+    scene?.brush(null);
+    if (previewing) { scene?.freeze(); setPreview(false); }
+  },
+  onGenerate: (next) => requestReplace(next, null, { confirmNonempty: true, successKey: 'planetGenerated' }),
+  announce,
 });
 inspector = bindObjectInspector({
   store, getLocale: () => locale,
@@ -732,7 +745,7 @@ function saveJSON() {
   announce('jsonExported');
 }
 $('save-project').addEventListener('click', saveJSON);
-function replaceProject(next, libraryId = null) {
+function replaceProject(next, libraryId = null, successKey = 'planetLoaded') {
   if (libraryId && !libraryUI.validateOpen(next, libraryId)) return;
   navigation.reset();
   cancelStroke();
@@ -747,14 +760,17 @@ function replaceProject(next, libraryId = null) {
   bookmarkFeedback = null;
   renderBookmarkDialog();
   persist();
-  announce('planetLoaded');
+  announce(successKey);
 }
-function requestReplace(next, libraryId = null) {
+function requestReplace(next, libraryId = null, { confirmNonempty = false, successKey = 'planetLoaded' } = {}) {
   cancelStroke();
-  if (hasUnsaved()) {
-    pending = { project: next, libraryId };
+  scene?.brush(null);
+  if (previewing) { scene?.freeze(); setPreview(false); }
+  if (hasUnsaved() || (confirmNonempty && store.project.objects.length > 0)) {
+    pending = { project: next, libraryId, successKey };
+    $('replace-description').textContent = t(locale, hasUnsaved() ? 'replaceDescription' : 'replaceDescriptionNonempty');
     $('replace-dialog').showModal();
-  } else replaceProject(next, libraryId);
+  } else replaceProject(next, libraryId, successKey);
 }
 $('new-project').addEventListener('click', () => {
   const seed = crypto.getRandomValues(new Uint32Array(1))[0];
@@ -775,11 +791,15 @@ $('templates-dialog').addEventListener('click', (event) => {
   requestReplace(next);
 });
 $('confirm-replace').addEventListener('click', () => {
-  if (pending) replaceProject(pending.project, pending.libraryId);
+  if (pending) replaceProject(pending.project, pending.libraryId, pending.successKey);
   pending = null;
   $('replace-dialog').close();
 });
-$('save-before-replace').addEventListener('click', () => { saveJSON(); announce('savedBeforeReplace'); });
+$('save-before-replace').addEventListener('click', () => {
+  saveJSON();
+  if (pending) $('replace-description').textContent = t(locale, 'replaceDescriptionNonempty');
+  announce('savedBeforeReplace');
+});
 $('import-project').addEventListener('click', () => { cancelStroke(); $('project-file').click(); });
 $('project-file').addEventListener('change', async () => {
   const file = $('project-file').files[0];
