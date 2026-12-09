@@ -6,6 +6,7 @@ import { createAssets, assetKey } from './assets.js';
 import { localizedError } from './i18n.js';
 import { imageOptions, fitImageDistance } from './export.js';
 import { cameraDistance, clampZoom } from './view.js';
+import { applyTimeOfDay } from './time-of-day.js';
 
 const RADIUS = 2.08;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -28,6 +29,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   let doc = initial;
   let terrainSeed = doc.seed;
   let environment = doc.settings.environment || 'snow';
+  let timeOfDay = doc.settings.timeOfDay || 'day';
   let colorsKey = JSON.stringify(doc.settings.colors ?? {});
   let theme = resolvePalette(doc.settings);
   let disposed = false;
@@ -159,6 +161,8 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
   const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xabcbbf, size: 0.022, transparent: true, opacity: 0.5, depthWrite: false }));
   scene.add(stars);
+  const sceneParts = { renderer, scene, ambient, light, rim, stars, windowMaterial: materials.window };
+  applyTimeOfDay(timeOfDay, sceneParts);
   const snowPositions = new Float32Array(120 * 3);
   for (let i = 0; i < 120; i++) {
     snowPositions[i * 3] = Math.sin(i * 13.31) * 3.5;
@@ -322,7 +326,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     world.rotation.x += (target.x - world.rotation.x) * easing;
     world.rotation.y += (target.y - world.rotation.y) * easing;
     snow.visible = environment === 'snow' && doc.settings.snow && presenting && !motion.matches;
-    stars.visible = presenting;
+    stars.visible = timeOfDay !== 'day' || presenting;
     renderer.render(scene, camera);
     dirty = false;
   });
@@ -335,9 +339,11 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       doc = project;
       terrainSeed = project.seed;
       environment = project.settings.environment || 'snow';
+      timeOfDay = project.settings.timeOfDay || 'day';
       colorsKey = nextColors;
       if (changedEnvironment || changedColors) applyEnvironment();
       if (changedSeed || changedEnvironment || changedColors) buildTerrain();
+      applyTimeOfDay(timeOfDay, sceneParts);
       syncObjects();
       select(selectedId);
     },
@@ -407,9 +413,11 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       if (!context) throw new Error('Image canvas unavailable');
       const dimensions = renderer.getSize(new THREE.Vector2());
       const pixelRatio = renderer.getPixelRatio();
+      const background = scene.background;
       const flags = [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible];
       try {
         ring.visible = selection.visible = stars.visible = snow.visible = arrangement.visible = false;
+        if (transparent) scene.background = null;
         renderer.setPixelRatio(1);
         renderer.setSize(size, size, false);
         renderer.render(scene, imageCamera);
@@ -419,6 +427,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         }
         context.drawImage(canvas, 0, 0);
       } finally {
+        scene.background = background;
         [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible] = flags;
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(dimensions.x, dimensions.y, false);

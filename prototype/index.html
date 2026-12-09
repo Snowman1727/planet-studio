@@ -155,6 +155,14 @@
         <label class="check-row" id="snow-option"><span data-i18n="snowfall">飘雪</span><input id="snow-setting" type="checkbox" checked></label>
         <label class="check-row"><span data-i18n="autoRotate">自动旋转</span><input id="rotation-setting" type="checkbox" checked></label>
       </fieldset>
+      <fieldset class="time-options">
+        <legend data-i18n="timeOfDay">时段</legend>
+        <div class="time-switch">
+          <label class="time-choice time-day"><input type="radio" name="time-of-day" value="day" checked><i data-lucide="sun"></i><span data-i18n="day">白天</span></label>
+          <label class="time-choice time-dusk"><input type="radio" name="time-of-day" value="dusk"><i data-lucide="sunset"></i><span data-i18n="dusk">黄昏</span></label>
+          <label class="time-choice time-night"><input type="radio" name="time-of-day" value="night"><i data-lucide="moon"></i><span data-i18n="night">夜晚</span></label>
+        </div>
+      </fieldset>
       <fieldset class="color-options">
         <legend data-i18n="customColors">配色</legend>
         <div class="color-controls">
@@ -180,7 +188,7 @@
 
     <section class="stage" id="stage" data-count="0" aria-label="星球画布" data-i18n-label="planetCanvas">
       <div class="stage-top">
-        <div class="scene-label"><span class="status-dot"></span><span id="scene-mode">编辑中</span><span class="scene-divider">/</span><span id="environment-label">雪原</span></div>
+        <div class="scene-label"><span class="status-dot"></span><span id="scene-mode">编辑中</span><span class="scene-divider">/</span><span id="environment-label">雪原</span><span class="scene-divider">/</span><span id="time-of-day-label">白天</span></div>
         <div class="view-actions">
           <button class="icon-button" id="pause-preview" aria-label="暂停动画" title="暂停动画" hidden><i data-lucide="pause"></i></button>
           <button class="icon-button" id="open-objects" aria-label="物件列表" title="物件列表" data-i18n-label="objectList" data-i18n-title="objectList"><i data-lucide="list-tree"></i></button>

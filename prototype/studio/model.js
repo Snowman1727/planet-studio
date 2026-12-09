@@ -4,6 +4,7 @@ import { mixShares } from './mixed-brush.js';
 import { lineCandidates } from './line-brush.js';
 import { ringCandidates } from './ring-brush.js';
 import { colorOverrides } from './colors.js';
+import { isTimeOfDay } from './time-of-day.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -21,7 +22,7 @@ const validBookmarkView = (view) => view && bounded(view.x, -1.5, 1.5) &&
 export function createProject(seed = 1727) {
   return {
     version: 2, generator: 1, name: '未命名星球', seed: seed >>> 0,
-    settings: { environment: 'snow', snow: true, autoRotate: true },
+    settings: { environment: 'snow', timeOfDay: 'day', snow: true, autoRotate: true },
     view: { x: 0.12, y: -0.2, zoom: 1 },
     bookmarks: [],
     objects: [],
@@ -42,6 +43,10 @@ export function parseProject(text) {
       !bounded(doc.view?.x, -1.5, 1.5) || !bounded(doc.view?.y, -100000, 100000)) fail();
   const environment = doc.version === 1 ? 'snow' : doc.settings.environment;
   if (typeof environment !== 'string' || !Object.hasOwn(ENVIRONMENTS, environment)) fail();
+  const timeOfDay = doc.version === 1 || !Object.hasOwn(doc.settings, 'timeOfDay')
+    ? 'day'
+    : doc.settings.timeOfDay;
+  if (!isTimeOfDay(timeOfDay)) fail();
   let colors = {};
   if (Object.hasOwn(doc.settings, 'colors')) {
     try { colors = colorOverrides(doc.settings.colors); } catch { fail(); }
@@ -80,7 +85,7 @@ export function parseProject(text) {
   });
   return {
     version: 2, generator: 1, name: doc.name, seed: doc.seed,
-    settings: { environment, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate,
+    settings: { environment, timeOfDay, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate,
       ...(Object.keys(colors).length ? { colors } : {}) },
     view: { x: doc.view.x, y: doc.view.y, zoom }, bookmarks, objects,
   };

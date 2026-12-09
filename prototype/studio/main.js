@@ -1,4 +1,4 @@
-import { createIcons, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle, WandSparkles, Shuffle } from 'lucide';
+import { createIcons, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle, WandSparkles, Shuffle, Sun, Sunset, Moon } from 'lucide';
 import playerRuntime from 'virtual:planet-player';
 import { createProject, createStore, parseProject, MAX_OBJECTS, MAX_FILE_BYTES, BOOKMARK_LIMIT } from './model.js';
 import { createScene } from './scene.js';
@@ -22,7 +22,7 @@ import { resolvePalette } from './colors.js';
 import { RotateCcw } from 'lucide';
 import './style.css';
 
-createIcons({ icons: { RotateCcw, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle, WandSparkles, Shuffle } });
+createIcons({ icons: { RotateCcw, Orbit, Undo2, Redo2, FilePlus2, FolderOpen, Save, Download, Trees, House, Eraser, Rotate3d, TreeDeciduous, Flower2, Mountain, Umbrella, TreePine, Eye, Pause, Play, X, FileCode2, Copy, ZoomIn, ZoomOut, Bookmark, BookmarkPlus, Trash2, LayoutTemplate, ArrowUpRight, Library, CopyPlus, Pencil, MousePointer2, Check, LockKeyhole, ListTree, ChevronLeft, ChevronRight, Sprout, SlidersHorizontal, Paintbrush, Spline, Circle, WandSparkles, Shuffle, Sun, Sunset, Moon } });
 const $ = (id) => document.getElementById(id);
 const canvas = $('studio-canvas');
 const stage = $('stage');
@@ -93,7 +93,11 @@ const text = () => JSON.stringify(store.project);
 const hasUnsaved = () => text() !== savedJSON;
 function renderStatus() {
   const { key, error, params } = statusState;
-  const values = params.environment ? { ...params, environment: t(locale, params.environment) } : params;
+  const values = {
+    ...params,
+    ...(params.environment ? { environment: t(locale, params.environment) } : {}),
+    ...(params.time ? { time: t(locale, params.time) } : {}),
+  };
   $('status').textContent = t(locale, key, values);
   $('status').dataset.error = String(error);
 }
@@ -209,6 +213,7 @@ function renderError(error) {
   announce('renderStatus', true);
   if ($('presets-dialog').open) presetsUI?.render();
   document.querySelectorAll('[name="brush-shape"]').forEach(input => { input.disabled = true; });
+  document.querySelectorAll('[name="time-of-day"]').forEach(input => { input.disabled = true; });
   lineUI?.render();
   ringUI?.render();
 }
@@ -229,6 +234,7 @@ function refresh({ fields = false } = {}) {
     $(`${type}-count`).textContent = String(doc.objects.filter((o) => o.type === type).length);
   }
   $('environment-label').textContent = t(locale, doc.settings.environment);
+  $('time-of-day-label').textContent = t(locale, doc.settings.timeOfDay);
   $('snow-option').hidden = doc.settings.environment !== 'snow';
   $('snow-setting').disabled = doc.settings.environment !== 'snow';
   $('object-meter').style.width = `${doc.objects.length / MAX_OBJECTS * 100}%`;
@@ -246,6 +252,9 @@ function refresh({ fields = false } = {}) {
     $('rotation-setting').checked = doc.settings.autoRotate;
     document.querySelectorAll('[name="environment"]').forEach((input) => {
       input.checked = input.value === doc.settings.environment;
+    });
+    document.querySelectorAll('[name="time-of-day"]').forEach((input) => {
+      input.checked = input.value === doc.settings.timeOfDay;
     });
   }
 }
@@ -480,6 +489,16 @@ document.querySelectorAll('[name="environment"]').forEach((input) => {
     cancelStroke();
     store.project.settings.environment = input.value;
     completeChange('environmentChanged', { environment: input.value });
+  });
+});
+document.querySelectorAll('[name="time-of-day"]').forEach((input) => {
+  input.addEventListener('change', () => {
+    if (!input.checked || failed) return;
+    cancelStroke();
+    store.project.settings.timeOfDay = input.value;
+    refresh({ fields: true });
+    persist();
+    announce('timeOfDayChanged', false, { time: input.value });
   });
 });
 for (const [id, role] of [['land-color', 'land'], ['vegetation-color', 'vegetation']]) {

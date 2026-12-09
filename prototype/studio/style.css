@@ -118,6 +118,7 @@ input[type="range"]:last-child { margin-bottom: 0; }
 .mix-row input::-moz-range-track { height: 3px; background: var(--line); }
 #mix-error { margin: 6px 0 0; color: var(--coral); font-size: 11px; line-height: 1.6; }
 .environment-options { padding-top: 16px; border-top: 1px solid var(--line); }
+.time-options { padding-top: 16px; border-top: 1px solid var(--line); }
 .color-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; align-items: start; gap: 8px; }
 .color-choice { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .color-choice input { width: 100%; height: 34px; padding: 3px; background: var(--background); border: 1px solid var(--line); cursor: pointer; }
@@ -153,6 +154,16 @@ input[type="range"]:last-child { margin-bottom: 0; }
 .swatch-grass { background: oklch(0.67 0.12 140); }
 .swatch-desert { background: oklch(0.76 0.1 65); }
 .swatch-autumn { background: oklch(0.62 0.13 42); }
+.time-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.time-choice { position: relative; min-width: 0; height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 10px; cursor: pointer; }
+.time-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.time-choice svg { width: 15px; height: 15px; }
+.time-choice:has(:checked) { border-color: var(--accent); background: var(--raised); color: var(--ink); }
+.time-choice:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.time-choice:hover { background: var(--raised); }
+.time-day svg { color: oklch(0.86 0.13 85); }
+.time-dusk svg { color: oklch(0.76 0.14 45); }
+.time-night svg { color: oklch(0.78 0.1 270); }
 .check-row { display: flex; justify-content: space-between; align-items: center; height: 34px; font-size: 12px; color: var(--muted); }
 input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; margin: 0; }
 .composition { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted); }
@@ -356,6 +367,8 @@ body[data-preview="true"] .scene-label .status-dot { background: var(--coral); }
   :lang(en) .environment-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   :lang(en) .environment-choice { justify-content: center; padding: 4px; }
   .environment-options .check-row { height: 30px; font-size: 11px; }
+  .time-options { padding-top: 0; margin-top: 14px; border: 0; }
+  .time-choice { height: 38px; }
   .stage-top { left: 14px; right: 14px; top: 12px; }
   .stage-bottom { left: 14px; right: 14px; bottom: 10px; font-size: 9px; }
   .zoom-controls { right: 14px; bottom: 30px; }

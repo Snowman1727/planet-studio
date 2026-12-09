@@ -15,7 +15,7 @@ export function createAssets() {
   const materials = {
     bark: material(0x50433c), pine: material(0x245c4c), tip: material(0x387e60),
     snow: material(0xeffaf6), wood: material(0x735a4b), roof: material(0xbd5c59),
-    window: material(0xf7c36c, { emissive: 0xe9a349, emissiveIntensity: 1.4 }),
+    window: new THREE.MeshBasicMaterial({ color: 0xa9b6b3, toneMapped: false }),
     leaf: material(0x59a254), leafTip: material(0x99c76a), rock: material(0x8d9997),
     petals: material(0xe981ac), petalsAlt: material(0xa18cda),
     pollen: material(0xffd46d), mushroom: material(0xe66c59),
@@ -59,7 +59,7 @@ export function createAssets() {
   part('house', new THREE.BoxGeometry(0.32, 0.07, 0.18), materials.roof, [0, 0.15, 0], [1, 1, 1], false, 'house:2');
   part('house', new THREE.BoxGeometry(0.26, 0.025, 0.12), materials.snow, [0, 0.19, 0], [1, 1, 1], true, 'house:2');
   part('house', new THREE.BoxGeometry(0.045, 0.1, 0.045), materials.bark, [0.09, 0.2, 0], [1, 1, 1], false, 'house:2');
-  part('house', new THREE.BoxGeometry(0.06, 0.08, 0.02), materials.window, [-0.04, 0.07, 0.09], [1, 1, 1], false, 'house:2');
+  part('house', new THREE.BoxGeometry(0.06, 0.08, 0.02), materials.window, [-0.04, 0.07, -0.09], [1, 1, 1], false, 'house:2');
 
   part('broadleaf', new THREE.CylinderGeometry(0.024, 0.04, 0.3, 5), materials.bark, [0, 0.15, 0]);
   part('broadleaf', new THREE.IcosahedronGeometry(0.155, 0), materials.leaf, [-0.02, 0.37, 0], [1.05, 1.18, 0.95]);

@@ -39,6 +39,7 @@ for a personal website, portfolio, or creative experiment.
 | **Example templates** | Start from a woodland garden, hillside village, or dune outpost. Every object remains editable. |
 | **One-click planets** | Choose forest, village, or desert with an integer seed and generate a complete editable layout. The same theme and seed reproduce the same planet within the current build, different seeds explore new compositions, and a nonempty project is protected by replacement confirmation. |
 | **Four environments** | Switch between snow, grassland, desert, and autumn. Terrain colors, vegetation, and lighting change without moving your objects. |
+| **Day, dusk and night** | Switch between coordinated daytime, sunset and moonlit scenes. Sky, exposure, key and fill lights, stars and cabin windows change together without moving objects or breaking undo history. |
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
 | **Editable projects** | Undo or redo complete strokes, erase regions, recover a local draft, and save or import JSON projects. |
@@ -79,6 +80,11 @@ builds do not support this new type and reject those files.
 1. **Start with a blank globe, template, or generated planet.** Open the template button in the toolbar to load a forest, village, or desert composition; replacing unsaved work asks for confirmation. You can also start blank and choose snow, grassland, or desert.
 2. **Paint the landscape.** Select a brush, adjust its radius and density, and drag across the surface. Use the rotation tool to reach another side.
 3. **Refine the composition.** Mix brushes, erase regions, and undo or redo strokes. With the eraser selected, choose **Erase objects** to target all objects or one type. Changing the target cancels an unfinished stroke; a completed stroke undoes as one action. The target is a temporary tool setting, not part of the project. Switching environments preserves the arrangement.
+
+Choose **Day**, **Dusk**, or **Night** below the environment controls to coordinate
+the sky, color grading, lighting, stars, and glowing cabin windows. The setting is
+saved in JSON and offline HTML, and changing it never moves objects or consumes
+undo history. Night keeps enough ambient and key light to inspect terrain.
 
 Choose **Ecology** to plant pine trees, flowers and rocks in one stroke. The three
 sliders are relative weights (default 60:25:15), normalized to percentages. A zero
