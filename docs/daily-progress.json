@@ -205,7 +205,16 @@
       "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/48203357416",
       "report": "docs/daily-reports/day-20.md"
     },
-    { "day": 21, "scheduledDate": "2026-12-02", "feature": "光照控制", "status": "pending" },
+    {
+      "day": 21,
+      "scheduledDate": "2026-12-02",
+      "feature": "光照控制",
+      "status": "published",
+      "completedDate": "2026-12-14",
+      "commit": "afc8858f305e62af44983aa4f9aff31d3d5492ce",
+      "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/49242389715",
+      "report": "docs/daily-reports/day-21.md"
+    },
     { "day": 22, "scheduledDate": "2026-12-03", "feature": "环绕云层", "status": "pending" },
     { "day": 23, "scheduledDate": "2026-12-04", "feature": "烟囱炊烟", "status": "pending" },
     { "day": 24, "scheduledDate": "2026-12-05", "feature": "雨天效果", "status": "pending" },
