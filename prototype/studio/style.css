@@ -118,7 +118,12 @@ input[type="range"]:last-child { margin-bottom: 0; }
 .mix-row input::-moz-range-track { height: 3px; background: var(--line); }
 #mix-error { margin: 6px 0 0; color: var(--coral); font-size: 11px; line-height: 1.6; }
 .environment-options { padding-top: 16px; border-top: 1px solid var(--line); }
-.time-options { padding-top: 16px; border-top: 1px solid var(--line); }
+.time-options, .lighting-options { padding-top: 16px; border-top: 1px solid var(--line); }
+.lighting-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 8px; color: var(--muted); font-size: 10px; }
+.lighting-heading .icon-button { width: 28px; height: 28px; }
+.lighting-controls { display: grid; gap: 10px; }
+.lighting-control .range-label { margin-bottom: 0; }
+.lighting-control input[type="range"] { margin: 7px 0 0; }
 .color-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; align-items: start; gap: 8px; }
 .color-choice { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .color-choice input { width: 100%; height: 34px; padding: 3px; background: var(--background); border: 1px solid var(--line); cursor: pointer; }
@@ -369,6 +374,10 @@ body[data-preview="true"] .scene-label .status-dot { background: var(--coral); }
   .environment-options .check-row { height: 30px; font-size: 11px; }
   .time-options { padding-top: 0; margin-top: 14px; border: 0; }
   .time-choice { height: 38px; }
+  .lighting-options { padding-top: 0; margin-top: 14px; border: 0; }
+  .lighting-heading { margin-bottom: 6px; }
+  .lighting-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+  .lighting-control input[type="range"] { margin-top: 6px; }
   .stage-top { left: 14px; right: 14px; top: 12px; }
   .stage-bottom { left: 14px; right: 14px; bottom: 10px; font-size: 9px; }
   .zoom-controls { right: 14px; bottom: 30px; }

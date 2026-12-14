@@ -40,6 +40,7 @@ for a personal website, portfolio, or creative experiment.
 | **One-click planets** | Choose forest, village, or desert with an integer seed and generate a complete editable layout. The same theme and seed reproduce the same planet within the current build, different seeds explore new compositions, and a nonempty project is protected by replacement confirmation. |
 | **Four environments** | Switch between snow, grassland, desert, and autumn. Terrain colors, vegetation, and lighting change without moving your objects. |
 | **Day, dusk and night** | Switch between coordinated daytime, sunset and moonlit scenes. Sky, exposure, key and fill lights, stars and cabin windows change together without moving objects or breaking undo history. |
+| **Custom main light** | Adjust light azimuth, elevation and intensity with compact sliders. Custom lighting stays fixed while you change environments or time of day; reset restores the current preset. JSON, PNG and offline HTML preserve the result. |
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
 | **Editable projects** | Undo or redo complete strokes, erase regions, recover a local draft, and save or import JSON projects. |
@@ -85,6 +86,12 @@ Choose **Day**, **Dusk**, or **Night** below the environment controls to coordin
 the sky, color grading, lighting, stars, and glowing cabin windows. The setting is
 saved in JSON and offline HTML, and changing it never moves objects or consumes
 undo history. Night keeps enough ambient and key light to inspect terrain.
+
+Use **Main light** sliders to set azimuth, elevation and intensity. Changes apply
+immediately and stay outside object undo/redo. A custom light remains active when
+you switch environments or time of day; the reset button restores the current
+time-of-day preset. JSON, drafts, the library, PNG and offline HTML retain the
+optional `settings.light` override.
 
 Choose **Ecology** to plant pine trees, flowers and rocks in one stroke. The three
 sliders are relative weights (default 60:25:15), normalized to percentages. A zero

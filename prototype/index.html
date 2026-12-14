@@ -163,6 +163,27 @@
           <label class="time-choice time-night"><input type="radio" name="time-of-day" value="night"><i data-lucide="moon"></i><span data-i18n="night">夜晚</span></label>
         </div>
       </fieldset>
+      <fieldset class="lighting-options">
+        <legend data-i18n="lighting">主光</legend>
+        <div class="lighting-heading">
+          <span id="lighting-state" data-i18n="lightingPreset">时段默认</span>
+          <button id="reset-lighting" class="icon-button" type="button" aria-label="恢复当前时段默认光照" title="恢复当前时段默认光照" data-i18n-label="resetLighting" data-i18n-title="resetLighting" disabled><i data-lucide="rotate-ccw"></i></button>
+        </div>
+        <div class="lighting-controls">
+          <div class="lighting-control">
+            <label class="range-label" for="light-azimuth"><span data-i18n="lightAzimuth">方位</span><output id="light-azimuth-value">-31°</output></label>
+            <input id="light-azimuth" type="range" min="-180" max="180" step="1" value="-31">
+          </div>
+          <div class="lighting-control">
+            <label class="range-label" for="light-elevation"><span data-i18n="lightElevation">高度</span><output id="light-elevation-value">46°</output></label>
+            <input id="light-elevation" type="range" min="5" max="85" step="1" value="46">
+          </div>
+          <div class="lighting-control">
+            <label class="range-label" for="light-intensity"><span data-i18n="lightIntensity">强度</span><output id="light-intensity-value">4.1×</output></label>
+            <input id="light-intensity" type="range" min="0.25" max="8" step="0.05" value="4.1">
+          </div>
+        </div>
+      </fieldset>
       <fieldset class="color-options">
         <legend data-i18n="customColors">配色</legend>
         <div class="color-controls">

@@ -4,7 +4,7 @@ import { mixShares } from './mixed-brush.js';
 import { lineCandidates } from './line-brush.js';
 import { ringCandidates } from './ring-brush.js';
 import { colorOverrides } from './colors.js';
-import { isTimeOfDay } from './time-of-day.js';
+import { isTimeOfDay, parseLighting } from './time-of-day.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -47,6 +47,10 @@ export function parseProject(text) {
     ? 'day'
     : doc.settings.timeOfDay;
   if (!isTimeOfDay(timeOfDay)) fail();
+  let light;
+  if (Object.hasOwn(doc.settings, 'light')) {
+    try { light = parseLighting(doc.settings.light); } catch { fail(); }
+  }
   let colors = {};
   if (Object.hasOwn(doc.settings, 'colors')) {
     try { colors = colorOverrides(doc.settings.colors); } catch { fail(); }
@@ -86,7 +90,7 @@ export function parseProject(text) {
   return {
     version: 2, generator: 1, name: doc.name, seed: doc.seed,
     settings: { environment, timeOfDay, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate,
-      ...(Object.keys(colors).length ? { colors } : {}) },
+      ...(light ? { light } : {}), ...(Object.keys(colors).length ? { colors } : {}) },
     view: { x: doc.view.x, y: doc.view.y, zoom }, bookmarks, objects,
   };
 }
@@ -274,6 +278,22 @@ export function createStore(initial) {
       cancel();
       if (!project.settings.colors) return false;
       delete project.settings.colors;
+      return true;
+    },
+    setLighting(value) {
+      let light;
+      try { light = parseLighting(value); } catch { throw localizedError('invalidProject'); }
+      cancel();
+      const current = project.settings.light;
+      if (current?.azimuth === light.azimuth && current?.elevation === light.elevation &&
+          current?.intensity === light.intensity) return false;
+      project.settings.light = light;
+      return true;
+    },
+    resetLighting() {
+      cancel();
+      if (!project.settings.light) return false;
+      delete project.settings.light;
       return true;
     },
     previewLine,

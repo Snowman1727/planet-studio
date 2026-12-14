@@ -19,6 +19,7 @@ import { bindLineBrush } from './line-brush-ui.js';
 import { bindRingBrush } from './ring-brush-ui.js';
 import { bindGenerator } from './generator-ui.js';
 import { resolvePalette } from './colors.js';
+import { LIGHT_LIMITS, resolveLighting } from './time-of-day.js';
 import { RotateCcw } from 'lucide';
 import './style.css';
 
@@ -146,6 +147,7 @@ function renderLanguage() {
   inspector?.render();
   objectList?.render();
   renderMix();
+  renderLighting();
   lineUI?.render();
   ringUI?.render();
   generatorUI?.render();
@@ -203,6 +205,7 @@ function renderError(error) {
   $('open-bookmarks').disabled = true;
   $('erase-type').disabled = true;
   renderColors();
+  renderLighting();
   renderMix();
   renderBookmarkDialog();
   navigation?.reset();
@@ -225,6 +228,22 @@ function renderColors() {
   $('land-color').disabled = $('vegetation-color').disabled = failed;
   $('reset-colors').disabled = failed || !store.project.settings.colors;
 }
+function lightingValue(field, value) {
+  return field === 'intensity' ? `${value.toFixed(2).replace(/\.?0+$/, '')}×` : `${Math.round(value)}°`;
+}
+function renderLighting() {
+  const lighting = resolveLighting(store.project.settings.timeOfDay, store.project.settings.light);
+  for (const field of Object.keys(LIGHT_LIMITS)) {
+    const input = $(`light-${field}`);
+    const value = lightingValue(field, lighting[field]);
+    input.value = String(lighting[field]);
+    input.disabled = failed;
+    input.setAttribute('aria-valuetext', value);
+    $(`light-${field}-value`).value = value;
+  }
+  $('lighting-state').textContent = t(locale, store.project.settings.light ? 'lightingCustom' : 'lightingPreset');
+  $('reset-lighting').disabled = failed || !store.project.settings.light;
+}
 function refresh({ fields = false } = {}) {
   const doc = store.project;
   scene?.sync(doc);
@@ -244,6 +263,7 @@ function refresh({ fields = false } = {}) {
   $('redo').disabled = !store.canRedo;
   navigation?.render();
   renderColors();
+  renderLighting();
   inspector?.render();
   objectList?.render();
   if (fields) {
@@ -500,6 +520,36 @@ document.querySelectorAll('[name="time-of-day"]').forEach((input) => {
     persist();
     announce('timeOfDayChanged', false, { time: input.value });
   });
+});
+const lightingFromControls = () => Object.fromEntries(
+  Object.keys(LIGHT_LIMITS).map((field) => [field, Number($(`light-${field}`).value)]),
+);
+for (const field of Object.keys(LIGHT_LIMITS)) {
+  $(`light-${field}`).addEventListener('input', () => {
+    if (failed) return;
+    cancelStroke();
+    scene?.brush(null);
+    try {
+      if (store.setLighting(lightingFromControls())) {
+        refresh();
+        persist();
+        announce('lightingChanged');
+      } else renderLighting();
+    } catch {
+      announce('invalidProject', true);
+      renderLighting();
+    }
+  });
+}
+$('reset-lighting').addEventListener('click', () => {
+  if (failed) return;
+  cancelStroke();
+  scene?.brush(null);
+  if (store.resetLighting()) {
+    refresh();
+    persist();
+    announce('lightingReset');
+  } else renderLighting();
 });
 for (const [id, role] of [['land-color', 'land'], ['vegetation-color', 'vegetation']]) {
   $(id).addEventListener('input', () => {

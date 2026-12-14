@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 
 export const TIME_OF_DAY_IDS = Object.freeze(['day', 'dusk', 'night']);
+export const LIGHT_LIMITS = Object.freeze({
+  azimuth: Object.freeze({ min: -180, max: 180 }),
+  elevation: Object.freeze({ min: 5, max: 85 }),
+  intensity: Object.freeze({ min: 0.25, max: 8 }),
+});
+
+const DEFAULT_LIGHT_AZIMUTH = -31;
+const DEFAULT_LIGHT_ELEVATION = 46;
 
 const PRESETS = Object.freeze({
   day: Object.freeze({
@@ -54,6 +62,45 @@ export function isTimeOfDay(value) {
   return typeof value === 'string' && Object.hasOwn(PRESETS, value);
 }
 
+export function lightingDefaults(mode) {
+  if (!isTimeOfDay(mode)) throw new TypeError('Invalid time of day');
+  return {
+    azimuth: DEFAULT_LIGHT_AZIMUTH,
+    elevation: DEFAULT_LIGHT_ELEVATION,
+    intensity: PRESETS[mode].sunlightIntensity,
+  };
+}
+
+export function parseLighting(value) {
+  const keys = value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.keys(value).sort()
+    : [];
+  if (keys.length !== 3 || keys[0] !== 'azimuth' || keys[1] !== 'elevation' || keys[2] !== 'intensity' ||
+      !keys.every((key) => Number.isFinite(value[key]) &&
+        value[key] >= LIGHT_LIMITS[key].min && value[key] <= LIGHT_LIMITS[key].max)) {
+    throw new TypeError('Invalid lighting');
+  }
+  return { azimuth: value.azimuth, elevation: value.elevation, intensity: value.intensity };
+}
+
+export function resolveLighting(mode, override) {
+  const defaults = lightingDefaults(mode);
+  return override === undefined ? defaults : parseLighting(override);
+}
+
+export function applyLighting(light, value) {
+  const lighting = parseLighting(value);
+  const azimuth = THREE.MathUtils.degToRad(lighting.azimuth);
+  const elevation = THREE.MathUtils.degToRad(lighting.elevation);
+  const horizontal = Math.cos(elevation);
+  light.position.set(
+    horizontal * Math.sin(azimuth),
+    Math.sin(elevation),
+    horizontal * Math.cos(azimuth),
+  );
+  light.intensity = lighting.intensity;
+}
+
 export function applyTimeOfDay(mode, parts) {
   if (!isTimeOfDay(mode)) throw new TypeError('Invalid time of day');
   const preset = PRESETS[mode];
@@ -64,7 +111,7 @@ export function applyTimeOfDay(mode, parts) {
   ambient.groundColor.setHex(preset.ambientGround);
   ambient.intensity = preset.ambientIntensity;
   light.color.setHex(preset.sunlightColor);
-  light.intensity = preset.sunlightIntensity;
+  applyLighting(light, lightingDefaults(mode));
   rim.color.setHex(preset.rimColor);
   rim.intensity = preset.rimIntensity;
   stars.material.color.setHex(preset.starColor);

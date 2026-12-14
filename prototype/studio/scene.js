@@ -6,7 +6,7 @@ import { createAssets, assetKey } from './assets.js';
 import { localizedError } from './i18n.js';
 import { imageOptions, fitImageDistance } from './export.js';
 import { cameraDistance, clampZoom } from './view.js';
-import { applyTimeOfDay } from './time-of-day.js';
+import { applyLighting, applyTimeOfDay, resolveLighting } from './time-of-day.js';
 
 const RADIUS = 2.08;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -163,6 +163,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   scene.add(stars);
   const sceneParts = { renderer, scene, ambient, light, rim, stars, windowMaterial: materials.window };
   applyTimeOfDay(timeOfDay, sceneParts);
+  applyLighting(light, resolveLighting(timeOfDay, doc.settings.light));
   const snowPositions = new Float32Array(120 * 3);
   for (let i = 0; i < 120; i++) {
     snowPositions[i * 3] = Math.sin(i * 13.31) * 3.5;
@@ -344,6 +345,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       if (changedEnvironment || changedColors) applyEnvironment();
       if (changedSeed || changedEnvironment || changedColors) buildTerrain();
       applyTimeOfDay(timeOfDay, sceneParts);
+      applyLighting(light, resolveLighting(timeOfDay, project.settings.light));
       syncObjects();
       select(selectedId);
     },
