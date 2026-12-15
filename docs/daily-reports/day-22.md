@@ -2,7 +2,7 @@
 
 - 计划日期：2026-12-03；实际开发日期：2026-12-15，Asia/Shanghai。
 - 当日只完成环绕云层，不提前开发烟囱炊烟。
-- 状态：本地实现与验收完成，等待 Actions 发布。
+- 状态：已上线并完成线上验收。
 
 ## 交付内容
 
@@ -46,6 +46,9 @@ Node 24 完整测试 **215/215**，覆盖默认值与旧文档迁移、边界校
 
 ## 部署
 
-待 Actions 发布后补充功能提交、工作流和线上 `release.json` 验收结果。
+功能提交 `c23d297142265a3c5e504ef0af78eeacc5bc4db7`，
+Actions <https://github.com/Snowman1727/planet-studio/actions/runs/49437235126>
+的 build、deploy、verify 全部成功。公开 `release.json` 与该 SHA 一致，
+编辑器入口和云层控件已出现在线上页面。
 
 QA 截图与导出文件保存在被忽略的 `output/playwright/`，不提交公开仓库。
