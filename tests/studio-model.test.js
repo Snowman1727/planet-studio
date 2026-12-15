@@ -185,7 +185,13 @@ test('legacy projects migrate to snow without changing final poses', () => {
   };
   const migrated = parseProject(JSON.stringify(legacy));
   assert.equal(migrated.version, 2);
-  assert.deepEqual(migrated.settings, { environment: 'snow', timeOfDay: 'day', snow: false, autoRotate: true });
+  assert.deepEqual(migrated.settings, {
+    environment: 'snow',
+    timeOfDay: 'day',
+    snow: false,
+    autoRotate: true,
+    clouds: { enabled: true, count: 12 },
+  });
   assert.deepEqual(migrated.objects, legacy.objects);
   assert.deepEqual(migrated.view, { ...legacy.view, zoom: 1 });
 });

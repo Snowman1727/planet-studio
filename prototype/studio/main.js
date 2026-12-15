@@ -20,6 +20,7 @@ import { bindRingBrush } from './ring-brush-ui.js';
 import { bindGenerator } from './generator-ui.js';
 import { resolvePalette } from './colors.js';
 import { LIGHT_LIMITS, resolveLighting } from './time-of-day.js';
+import { CLOUD_LIMITS } from './clouds.js';
 import { RotateCcw } from 'lucide';
 import './style.css';
 
@@ -205,6 +206,7 @@ function renderError(error) {
   $('open-bookmarks').disabled = true;
   $('erase-type').disabled = true;
   renderColors();
+  renderClouds();
   renderLighting();
   renderMix();
   renderBookmarkDialog();
@@ -244,6 +246,15 @@ function renderLighting() {
   $('lighting-state').textContent = t(locale, store.project.settings.light ? 'lightingCustom' : 'lightingPreset');
   $('reset-lighting').disabled = failed || !store.project.settings.light;
 }
+function renderClouds() {
+  const clouds = store.project.settings.clouds;
+  $('clouds-enabled').checked = clouds.enabled;
+  $('clouds-enabled').disabled = failed;
+  $('cloud-count').value = String(clouds.count);
+  $('cloud-count').disabled = failed || !clouds.enabled;
+  $('cloud-count-value').value = String(clouds.count);
+  $('cloud-count').setAttribute('aria-valuetext', String(clouds.count));
+}
 function refresh({ fields = false } = {}) {
   const doc = store.project;
   scene?.sync(doc);
@@ -263,6 +274,7 @@ function refresh({ fields = false } = {}) {
   $('redo').disabled = !store.canRedo;
   navigation?.render();
   renderColors();
+  renderClouds();
   renderLighting();
   inspector?.render();
   objectList?.render();
@@ -520,6 +532,35 @@ document.querySelectorAll('[name="time-of-day"]').forEach((input) => {
     persist();
     announce('timeOfDayChanged', false, { time: input.value });
   });
+});
+function updateClouds(value) {
+  if (failed) return;
+  cancelStroke();
+  scene?.brush(null);
+  try {
+    if (store.setClouds(value)) {
+      refresh();
+      persist();
+      announce('cloudsChanged');
+    } else renderClouds();
+  } catch {
+    announce('invalidProject', true);
+    renderClouds();
+  }
+}
+$('clouds-enabled').addEventListener('change', () => {
+  updateClouds({
+    enabled: $('clouds-enabled').checked,
+    count: Number($('cloud-count').value),
+  });
+});
+$('cloud-count').addEventListener('input', () => {
+  const count = Number($('cloud-count').value);
+  if (!Number.isInteger(count) || count < CLOUD_LIMITS.count.min || count > CLOUD_LIMITS.count.max) {
+    renderClouds();
+    return;
+  }
+  updateClouds({ enabled: $('clouds-enabled').checked, count });
 });
 const lightingFromControls = () => Object.fromEntries(
   Object.keys(LIGHT_LIMITS).map((field) => [field, Number($(`light-${field}`).value)]),

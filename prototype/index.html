@@ -163,6 +163,14 @@
           <label class="time-choice time-night"><input type="radio" name="time-of-day" value="night"><i data-lucide="moon"></i><span data-i18n="night">夜晚</span></label>
         </div>
       </fieldset>
+      <fieldset class="cloud-options">
+        <legend data-i18n="clouds">环绕云层</legend>
+        <label class="check-row"><span data-i18n="cloudToggle">显示云层</span><input id="clouds-enabled" type="checkbox" checked></label>
+        <div class="cloud-control">
+          <label class="range-label" for="cloud-count"><span data-i18n="cloudCount">云团数量</span><output id="cloud-count-value">12</output></label>
+          <input id="cloud-count" type="range" min="4" max="24" step="1" value="12">
+        </div>
+      </fieldset>
       <fieldset class="lighting-options">
         <legend data-i18n="lighting">主光</legend>
         <div class="lighting-heading">

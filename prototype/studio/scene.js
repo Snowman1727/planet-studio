@@ -7,10 +7,18 @@ import { localizedError } from './i18n.js';
 import { imageOptions, fitImageDistance } from './export.js';
 import { cameraDistance, clampZoom } from './view.js';
 import { applyLighting, applyTimeOfDay, resolveLighting } from './time-of-day.js';
+import { cloudAnchors } from './clouds.js';
 
 const RADIUS = 2.08;
+const CLOUD_RADIUS = 2.62;
 const UP = new THREE.Vector3(0, 1, 0);
 const TAU = Math.PI * 2;
+const CLOUD_PUFFS = Object.freeze([
+  { x: 0, y: 0, z: 0, sx: 0.32, sy: 0.2, sz: 0.24, rotation: 0.1 },
+  { x: 0.24, y: -0.02, z: 0.04, sx: 0.24, sy: 0.15, sz: 0.18, rotation: 1.1 },
+  { x: -0.22, y: 0.01, z: -0.08, sx: 0.21, sy: 0.14, sz: 0.18, rotation: 2.4 },
+  { x: 0.05, y: 0.04, z: 0.22, sx: 0.18, sy: 0.12, sz: 0.16, rotation: 0.7 },
+]);
 
 export function createScene(canvas, initial, { onError = () => {} } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -175,6 +183,53 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   const snow = new THREE.Points(snowGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 0.018, transparent: true, opacity: 0.5, depthWrite: false }));
   scene.add(snow);
 
+  const cloudGeometry = new THREE.IcosahedronGeometry(1, 1);
+  const cloudMaterial = new THREE.MeshStandardMaterial({
+    color: 0xeef7f6,
+    emissive: 0x8fa7a3,
+    emissiveIntensity: 0.12,
+    flatShading: true,
+    roughness: 1,
+  });
+  const clouds = new THREE.InstancedMesh(cloudGeometry, cloudMaterial, 24 * CLOUD_PUFFS.length);
+  clouds.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  clouds.frustumCulled = false;
+  clouds.castShadow = false;
+  clouds.receiveShadow = false;
+  world.add(clouds);
+  const cloudDirection = new THREE.Vector3();
+  const cloudTangent = new THREE.Vector3();
+  const cloudBitangent = new THREE.Vector3();
+  const cloudPosition = new THREE.Vector3();
+  const cloudTransform = new THREE.Object3D();
+  function syncClouds() {
+    const settings = doc.settings.clouds;
+    let index = 0;
+    clouds.visible = settings.enabled;
+    for (const anchor of cloudAnchors(doc.seed, settings.count)) {
+      cloudDirection.fromArray(anchor.direction).normalize();
+      cloudPosition.copy(cloudDirection).multiplyScalar(CLOUD_RADIUS + (anchor.scale - 0.975) * 0.08);
+      cloudTangent.crossVectors(Math.abs(cloudDirection.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : UP, cloudDirection).normalize();
+      cloudBitangent.crossVectors(cloudDirection, cloudTangent).normalize();
+      for (const puff of CLOUD_PUFFS) {
+        cloudTransform.position.copy(cloudPosition)
+          .addScaledVector(cloudTangent, puff.x * anchor.scale)
+          .addScaledVector(UP, puff.y * anchor.scale)
+          .addScaledVector(cloudBitangent, puff.z * anchor.scale);
+        cloudTransform.quaternion.setFromUnitVectors(UP, cloudDirection);
+        cloudTransform.rotateY(puff.rotation);
+        cloudTransform.scale.set(puff.sx * anchor.scale, puff.sy * anchor.scale, puff.sz * anchor.scale);
+        cloudTransform.updateMatrix();
+        clouds.setMatrixAt(index++, cloudTransform.matrix);
+      }
+    }
+    clouds.count = index;
+    clouds.instanceMatrix.needsUpdate = true;
+    clouds.computeBoundingSphere();
+    dirty = true;
+  }
+  syncClouds();
+
   const ringGeometry = new THREE.BufferGeometry();
   const ringPoints = new Float32Array(97 * 3);
   ringGeometry.setAttribute('position', new THREE.BufferAttribute(ringPoints, 3));
@@ -313,6 +368,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     if (active) {
       time += delta;
       if (doc.settings.autoRotate) target.y += delta * 0.06;
+      clouds.rotation.y += delta * 0.035;
       if (doc.settings.snow) {
         for (let i = 0; i < 120; i++) {
           snowPositions[i * 3 + 1] -= delta * (0.12 + i % 5 * 0.018);
@@ -346,6 +402,8 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       if (changedSeed || changedEnvironment || changedColors) buildTerrain();
       applyTimeOfDay(timeOfDay, sceneParts);
       applyLighting(light, resolveLighting(timeOfDay, project.settings.light));
+      if (changedSeed) clouds.rotation.y = 0;
+      syncClouds();
       syncObjects();
       select(selectedId);
     },
@@ -405,6 +463,10 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
           radius = Math.max(radius, sphere.center.length() + sphere.radius);
         }
       }
+      if (clouds.visible && clouds.count) {
+        clouds.computeBoundingSphere();
+        radius = Math.max(radius, clouds.boundingSphere.center.length() + clouds.boundingSphere.radius);
+      }
       const imageCamera = camera.clone();
       imageCamera.aspect = 1;
       imageCamera.position.set(0, 0, fitImageDistance(radius, imageCamera.fov));
@@ -416,7 +478,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       const dimensions = renderer.getSize(new THREE.Vector2());
       const pixelRatio = renderer.getPixelRatio();
       const background = scene.background;
-      const flags = [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible];
+      const flags = [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible, clouds.visible];
       try {
         ring.visible = selection.visible = stars.visible = snow.visible = arrangement.visible = false;
         if (transparent) scene.background = null;
@@ -430,7 +492,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         context.drawImage(canvas, 0, 0);
       } finally {
         scene.background = background;
-        [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible] = flags;
+        [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible, clouds.visible] = flags;
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(dimensions.x, dimensions.y, false);
         renderer.render(scene, camera);

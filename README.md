@@ -41,6 +41,7 @@ for a personal website, portfolio, or creative experiment.
 | **Four environments** | Switch between snow, grassland, desert, and autumn. Terrain colors, vegetation, and lighting change without moving your objects. |
 | **Day, dusk and night** | Switch between coordinated daytime, sunset and moonlit scenes. Sky, exposure, key and fill lights, stars and cabin windows change together without moving objects or breaking undo history. |
 | **Custom main light** | Adjust light azimuth, elevation and intensity with compact sliders. Custom lighting stays fixed while you change environments or time of day; reset restores the current preset. JSON, PNG and offline HTML preserve the result. |
+| **Orbiting clouds** | Add 4–24 low-poly cloud clusters around the planet. Clouds orbit in Preview and standalone HTML, remain still while editing, and stay readable across day, dusk and night. JSON, PNG and offline HTML preserve the setting. |
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
 | **Editable projects** | Undo or redo complete strokes, erase regions, recover a local draft, and save or import JSON projects. |
@@ -86,6 +87,12 @@ Choose **Day**, **Dusk**, or **Night** below the environment controls to coordin
 the sky, color grading, lighting, stars, and glowing cabin windows. The setting is
 saved in JSON and offline HTML, and changing it never moves objects or consumes
 undo history. Night keeps enough ambient and key light to inspect terrain.
+
+Use **Orbiting clouds** to show or hide 4–24 cloud clusters. Clouds orbit in
+Preview and standalone HTML, but stay still while editing so they cannot block
+painting, selection or erasing. The preview pause control and reduced-motion
+preference stop their animation. JSON, drafts, the library, PNG and offline HTML
+retain `settings.clouds`.
 
 Use **Main light** sliders to set azimuth, elevation and intensity. Changes apply
 immediately and stay outside object undo/redo. A custom light remains active when
@@ -234,7 +241,8 @@ language. Switching languages never changes your planet or its name.
 ### Keep an Editable Copy
 
 Save your planet as **JSON** to preserve its objects, positions, orientations,
-sizes, environment, current view, and saved views. Import it to continue working later.
+sizes, environment, time of day, orbiting clouds, current view, and saved views.
+Import it to continue working later.
 
 The library button opens your local projects. **Save project** updates the
 entry opened in this session; **Save as new** creates an independent project.
@@ -274,15 +282,17 @@ must allow iframes; strict content security policies may also need to allow
 the exported file's inline scripts. HTML is a presentation file, not a
 replacement for an editable JSON project.
 If the project has saved views, the viewer offers a menu to jump between them.
+Orbiting clouds keep moving in the viewer; its playback button pauses all
+preview animation.
 
 ### Save a Picture
 
 Choose **PNG** in the export dialog, select **1024 × 1024** or **2048 × 2048**,
 and download a snapshot. Transparent background is enabled by default; turn it
 off for the editor's dark backdrop. The image uses the displayed orientation
-and fits the whole planet and its decorations inside the square, without
-editor controls, brush outlines, stars or snowfall. Exporting does not change
-your composition, saved view or undo history.
+and fits the whole planet, decorations and visible orbiting clouds inside the
+square. Editor controls, brush outlines, stars and snowfall are excluded.
+Exporting does not change your composition, saved view or undo history.
 
 ## Controls
 
@@ -298,6 +308,7 @@ your composition, saved view or undo history.
 | Select / move a decoration | Select tool, then click / drag the decoration |
 | Keyboard object editing | In Select mode, Enter picks the object at the canvas center; Tab to the coordinate, heading and size fields, then Apply |
 | Delete selected decoration | Trash button, or Delete / Backspace while the canvas is focused in Select mode |
+| Show or hide orbiting clouds | Toggle **Show clouds** below the time-of-day controls |
 | Zoom | Wheel over the canvas, pinch with two fingers, or use the zoom buttons |
 | Keyboard zoom / reset | + / - / 0 while the canvas is focused; click the percentage to reset |
 | Save and revisit views | Open the bookmark button beside Preview, name the current view, then select or delete it |
@@ -339,6 +350,7 @@ prototype/
   studio/
     catalog.js         Brush footprints and environment palettes
     assets.js          Procedural decoration geometry
+    clouds.js          Deterministic orbiting-cloud layout and validation
     model.js           Placement, validation, and stroke history
     object-edit.js     Spherical dragging and geographic edit fields
     object-inspector.js Single-object selection and numeric editing
@@ -355,7 +367,7 @@ tests/                 Model, geometry, and export tests
 - Up to **2,000 objects**, **40 undo steps**, and **2 MB** per JSON import.
 - Environments apply to the whole planet, not individually painted biomes.
 - Terrain sculpting, roads, rivers, and custom model imports are not implemented.
-- Cloud synchronization and multiplayer editing are not included.
+- Remote project sync across accounts or devices and multiplayer editing are not included.
 - Projects are saved as schema version **2**. Version **1** projects import
   as snow worlds while retaining their objects and view; older editors cannot
   read the new format.
