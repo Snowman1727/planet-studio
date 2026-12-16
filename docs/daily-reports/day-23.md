@@ -1,8 +1,8 @@
 # Day 23: 烟囱炊烟
 
-- 计划日期：2026-12-04；实际开发日期：2026-12-16，Asia/Shanghai。
+- 计划日期：2026-12-04；开发与上线日期：2026-12-16，Asia/Shanghai。
 - 当日只完成烟囱炊烟，不提前开发雨天效果。
-- 状态：已实现并完成本地验收，待部署验证。
+- 状态：已上线并完成线上验收。
 
 ## 交付内容
 
@@ -46,6 +46,9 @@ Node 24 完整测试 **224/224**，覆盖默认值与旧文档迁移、严格校
 
 ## 部署
 
-待功能提交、GitHub Actions 与线上验收完成后回填。
+- 功能提交：`64db187c51131cc1f30393990405c802b69349cc`
+- GitHub Actions：[run 49690979248](https://github.com/Snowman1727/planet-studio/actions/runs/49690979248)
+- 构建、部署与线上验证全部成功；`release.json` 中的提交与功能提交一致。
+- 线上页面：<https://snowman1727.github.io/planet-studio/>
 
 QA 截图与导出文件保存在被忽略的 `output/playwright/`，不提交公开仓库。
