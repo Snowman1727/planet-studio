@@ -8,6 +8,7 @@ import { imageOptions, fitImageDistance } from './export.js';
 import { cameraDistance, clampZoom } from './view.js';
 import { applyLighting, applyTimeOfDay, resolveLighting } from './time-of-day.js';
 import { cloudAnchors } from './clouds.js';
+import { SMOKE_PUFFS_PER_SOURCE, smokeActive, smokePuff, smokeSources } from './smoke.js';
 
 const RADIUS = 2.08;
 const CLOUD_RADIUS = 2.62;
@@ -230,6 +231,62 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   }
   syncClouds();
 
+  const smokeGeometry = new THREE.IcosahedronGeometry(1, 1);
+  const smokeMaterial = new THREE.MeshBasicMaterial({
+    color: 0xdde8e4,
+    transparent: true,
+    opacity: 0.3,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const smoke = new THREE.InstancedMesh(
+    smokeGeometry,
+    smokeMaterial,
+    2000 * SMOKE_PUFFS_PER_SOURCE,
+  );
+  smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  smoke.frustumCulled = false;
+  smoke.renderOrder = 2;
+  smoke.visible = false;
+  world.add(smoke);
+  let smokeSourceData = [];
+  let smokeTime = 0;
+  const smokeTransform = new THREE.Object3D();
+  const smokeOrigin = new THREE.Vector3();
+  const smokeDirection = new THREE.Vector3();
+  const smokeLocal = new THREE.Vector3();
+  const smokeQuaternion = new THREE.Quaternion();
+  const smokeHeadingQuaternion = new THREE.Quaternion();
+  function updateSmokeMatrices(elapsed) {
+    let index = 0;
+    for (const source of smokeSourceData) {
+      smokeDirection.fromArray(source.direction).normalize();
+      smokeOrigin.copy(smokeDirection).multiplyScalar(height(smokeDirection) - 0.012);
+      smokeQuaternion.setFromUnitVectors(UP, smokeDirection);
+      smokeHeadingQuaternion.setFromAxisAngle(UP, source.heading);
+      smokeQuaternion.multiply(smokeHeadingQuaternion);
+      for (let puffIndex = 0; puffIndex < SMOKE_PUFFS_PER_SOURCE; puffIndex++) {
+        const puff = smokePuff(source, puffIndex, elapsed);
+        smokeLocal.fromArray(puff.position).multiplyScalar(source.scale).applyQuaternion(smokeQuaternion);
+        smokeTransform.position.copy(smokeOrigin).add(smokeLocal);
+        smokeTransform.quaternion.copy(smokeQuaternion);
+        smokeTransform.scale.setScalar(puff.scale * source.scale);
+        smokeTransform.updateMatrix();
+        smoke.setMatrixAt(index++, smokeTransform.matrix);
+      }
+    }
+    smoke.instanceMatrix.needsUpdate = true;
+  }
+  function syncSmoke() {
+    smokeSourceData = smokeSources(doc.objects);
+    const enabled = doc.settings.smoke.enabled && smokeSourceData.length > 0;
+    smoke.visible = enabled;
+    smoke.count = enabled ? smokeSourceData.length * SMOKE_PUFFS_PER_SOURCE : 0;
+    if (enabled) updateSmokeMatrices(smokeTime);
+    dirty = true;
+  }
+  syncSmoke();
+
   const ringGeometry = new THREE.BufferGeometry();
   const ringPoints = new Float32Array(97 * 3);
   ringGeometry.setAttribute('position', new THREE.BufferAttribute(ringPoints, 3));
@@ -367,6 +424,16 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     const active = presenting && !paused && !motion.matches;
     if (active) {
       time += delta;
+      if (smokeActive({
+        enabled: doc.settings.smoke.enabled,
+        sourceCount: smokeSourceData.length,
+        presenting,
+        paused,
+        reducedMotion: motion.matches,
+      })) {
+        smokeTime += delta;
+        updateSmokeMatrices(smokeTime);
+      }
       if (doc.settings.autoRotate) target.y += delta * 0.06;
       clouds.rotation.y += delta * 0.035;
       if (doc.settings.snow) {
@@ -405,6 +472,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       if (changedSeed) clouds.rotation.y = 0;
       syncClouds();
       syncObjects();
+      syncSmoke();
       select(selectedId);
     },
     setView(view) {
@@ -451,7 +519,8 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       const { size, transparent } = imageOptions(options);
       if (disposed || !contextAvailable) throw localizedError('contextLost');
       land.geometry.computeBoundingSphere();
-      let radius = land.geometry.boundingSphere.center.length() + land.geometry.boundingSphere.radius;
+      const surfaceRadius = land.geometry.boundingSphere.center.length() + land.geometry.boundingSphere.radius;
+      let radius = surfaceRadius;
       const sphere = new THREE.Sphere();
       const instance = new THREE.Matrix4();
       for (const part of parts) {
@@ -467,6 +536,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         clouds.computeBoundingSphere();
         radius = Math.max(radius, clouds.boundingSphere.center.length() + clouds.boundingSphere.radius);
       }
+      if (smoke.visible && smoke.count) radius = Math.max(radius, surfaceRadius + 0.72);
       const imageCamera = camera.clone();
       imageCamera.aspect = 1;
       imageCamera.position.set(0, 0, fitImageDistance(radius, imageCamera.fov));
@@ -478,7 +548,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       const dimensions = renderer.getSize(new THREE.Vector2());
       const pixelRatio = renderer.getPixelRatio();
       const background = scene.background;
-      const flags = [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible, clouds.visible];
+      const flags = [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible, clouds.visible, smoke.visible];
       try {
         ring.visible = selection.visible = stars.visible = snow.visible = arrangement.visible = false;
         if (transparent) scene.background = null;
@@ -492,7 +562,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         context.drawImage(canvas, 0, 0);
       } finally {
         scene.background = background;
-        [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible, clouds.visible] = flags;
+        [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible, clouds.visible, smoke.visible] = flags;
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(dimensions.x, dimensions.y, false);
         renderer.render(scene, camera);

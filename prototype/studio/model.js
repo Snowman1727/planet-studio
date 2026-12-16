@@ -6,6 +6,7 @@ import { ringCandidates } from './ring-brush.js';
 import { colorOverrides } from './colors.js';
 import { isTimeOfDay, parseLighting } from './time-of-day.js';
 import { cloudDefaults, parseClouds, resolveClouds } from './clouds.js';
+import { parseSmoke, resolveSmoke, smokeDefaults } from './smoke.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -25,7 +26,7 @@ export function createProject(seed = 1727) {
     version: 2, generator: 1, name: '未命名星球', seed: seed >>> 0,
     settings: {
       environment: 'snow', timeOfDay: 'day', snow: true, autoRotate: true,
-      clouds: cloudDefaults(),
+      clouds: cloudDefaults(), smoke: smokeDefaults(),
     },
     view: { x: 0.12, y: -0.2, zoom: 1 },
     bookmarks: [],
@@ -53,6 +54,8 @@ export function parseProject(text) {
   if (!isTimeOfDay(timeOfDay)) fail();
   let clouds;
   try { clouds = resolveClouds(doc.settings.clouds); } catch { fail(); }
+  let smoke;
+  try { smoke = resolveSmoke(doc.settings.smoke); } catch { fail(); }
   let light;
   if (Object.hasOwn(doc.settings, 'light')) {
     try { light = parseLighting(doc.settings.light); } catch { fail(); }
@@ -95,7 +98,7 @@ export function parseProject(text) {
   });
   return {
     version: 2, generator: 1, name: doc.name, seed: doc.seed,
-    settings: { environment, timeOfDay, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate, clouds,
+    settings: { environment, timeOfDay, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate, clouds, smoke,
       ...(light ? { light } : {}), ...(Object.keys(colors).length ? { colors } : {}) },
     view: { x: doc.view.x, y: doc.view.y, zoom }, bookmarks, objects,
   };
@@ -309,6 +312,14 @@ export function createStore(initial) {
       if (project.settings.clouds.enabled === clouds.enabled &&
           project.settings.clouds.count === clouds.count) return false;
       project.settings.clouds = clouds;
+      return true;
+    },
+    setSmoke(value) {
+      let smoke;
+      try { smoke = parseSmoke(value); } catch { throw localizedError('invalidProject'); }
+      cancel();
+      if (project.settings.smoke.enabled === smoke.enabled) return false;
+      project.settings.smoke = smoke;
       return true;
     },
     previewLine,

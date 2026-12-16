@@ -53,6 +53,8 @@ export function createAssets() {
   part('house', new THREE.CylinderGeometry(0.11, 0.12, 0.16, 8), materials.wood, [0, 0.08, 0], [1, 1, 1], false, 'house:1');
   part('house', new THREE.ConeGeometry(0.145, 0.16, 8), materials.roof, [0, 0.22, 0], [1, 1, 1], false, 'house:1');
   part('house', new THREE.ConeGeometry(0.12, 0.08, 8), materials.snow, [0, 0.28, 0], [1, 1, 1], true, 'house:1');
+  part('house', new THREE.CylinderGeometry(0.023, 0.027, 0.085, 6), materials.bark, [0.065, 0.325, 0], [1, 1, 1], false, 'house:1');
+  part('house', new THREE.CylinderGeometry(0.028, 0.028, 0.012, 6), materials.snow, [0.065, 0.372, 0], [1, 1, 1], true, 'house:1');
   part('house', new THREE.BoxGeometry(0.045, 0.09, 0.02), materials.bark, [0, 0.05, 0.12], [1, 1, 1], false, 'house:1');
   part('house', new THREE.BoxGeometry(0.04, 0.04, 0.02), materials.window, [0.06, 0.11, 0.105], [1, 1, 1], false, 'house:1');
   part('house', new THREE.BoxGeometry(0.3, 0.13, 0.16), materials.wood, [0, 0.065, 0], [1, 1, 1], false, 'house:2');

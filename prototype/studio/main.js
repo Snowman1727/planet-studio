@@ -148,6 +148,7 @@ function renderLanguage() {
   inspector?.render();
   objectList?.render();
   renderMix();
+  renderSmoke();
   renderLighting();
   lineUI?.render();
   ringUI?.render();
@@ -207,6 +208,7 @@ function renderError(error) {
   $('erase-type').disabled = true;
   renderColors();
   renderClouds();
+  renderSmoke();
   renderLighting();
   renderMix();
   renderBookmarkDialog();
@@ -255,6 +257,10 @@ function renderClouds() {
   $('cloud-count-value').value = String(clouds.count);
   $('cloud-count').setAttribute('aria-valuetext', String(clouds.count));
 }
+function renderSmoke() {
+  $('smoke-enabled').checked = store.project.settings.smoke.enabled;
+  $('smoke-enabled').disabled = failed;
+}
 function refresh({ fields = false } = {}) {
   const doc = store.project;
   scene?.sync(doc);
@@ -275,6 +281,7 @@ function refresh({ fields = false } = {}) {
   navigation?.render();
   renderColors();
   renderClouds();
+  renderSmoke();
   renderLighting();
   inspector?.render();
   objectList?.render();
@@ -561,6 +568,21 @@ $('cloud-count').addEventListener('input', () => {
     return;
   }
   updateClouds({ enabled: $('clouds-enabled').checked, count });
+});
+$('smoke-enabled').addEventListener('change', () => {
+  if (failed) return;
+  cancelStroke();
+  scene?.brush(null);
+  try {
+    if (store.setSmoke({ enabled: $('smoke-enabled').checked })) {
+      refresh();
+      persist();
+      announce('smokeChanged');
+    } else renderSmoke();
+  } catch {
+    announce('invalidProject', true);
+    renderSmoke();
+  }
 });
 const lightingFromControls = () => Object.fromEntries(
   Object.keys(LIGHT_LIMITS).map((field) => [field, Number($(`light-${field}`).value)]),
