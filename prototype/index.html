@@ -152,8 +152,17 @@
           <label class="environment-choice"><input type="radio" name="environment" value="desert"><span class="environment-swatch swatch-desert"></span><span data-i18n="desert">沙漠</span></label>
           <label class="environment-choice"><input type="radio" name="environment" value="autumn"><span class="environment-swatch swatch-autumn"></span><span data-i18n="autumn">秋日</span></label>
         </div>
-        <label class="check-row" id="snow-option"><span data-i18n="snowfall">飘雪</span><input id="snow-setting" type="checkbox" checked></label>
         <label class="check-row"><span data-i18n="autoRotate">自动旋转</span><input id="rotation-setting" type="checkbox" checked></label>
+      </fieldset>
+      <fieldset class="weather-options">
+        <legend data-i18n="weather">天气</legend>
+        <label class="check-row" id="snow-option"><span data-i18n="snowfall">飘雪</span><input id="snow-setting" type="checkbox" checked></label>
+        <label class="check-row"><span data-i18n="rainToggle">显示降雨</span><input id="rain-enabled" type="checkbox"></label>
+        <div class="rain-control">
+          <label class="range-label" for="rain-intensity"><span data-i18n="rainIntensity">雨量</span><output id="rain-intensity-value">60</output></label>
+          <input id="rain-intensity" type="range" min="20" max="100" step="1" value="60">
+        </div>
+        <p id="weather-note" data-i18n="weatherExclusive">降雨与飘雪不能同时开启。</p>
       </fieldset>
       <fieldset class="time-options">
         <legend data-i18n="timeOfDay">时段</legend>

@@ -21,6 +21,7 @@ import { bindGenerator } from './generator-ui.js';
 import { resolvePalette } from './colors.js';
 import { LIGHT_LIMITS, resolveLighting } from './time-of-day.js';
 import { CLOUD_LIMITS } from './clouds.js';
+import { RAIN_LIMITS } from './rain.js';
 import { RotateCcw } from 'lucide';
 import './style.css';
 
@@ -149,6 +150,7 @@ function renderLanguage() {
   objectList?.render();
   renderMix();
   renderSmoke();
+  renderWeather();
   renderLighting();
   lineUI?.render();
   ringUI?.render();
@@ -209,6 +211,7 @@ function renderError(error) {
   renderColors();
   renderClouds();
   renderSmoke();
+  renderWeather();
   renderLighting();
   renderMix();
   renderBookmarkDialog();
@@ -261,6 +264,19 @@ function renderSmoke() {
   $('smoke-enabled').checked = store.project.settings.smoke.enabled;
   $('smoke-enabled').disabled = failed;
 }
+function renderWeather() {
+  const doc = store.project;
+  const rain = doc.settings.rain;
+  $('snow-option').hidden = doc.settings.environment !== 'snow';
+  $('snow-setting').checked = doc.settings.snow;
+  $('snow-setting').disabled = failed || doc.settings.environment !== 'snow';
+  $('rain-enabled').checked = rain.enabled;
+  $('rain-enabled').disabled = failed;
+  $('rain-intensity').value = String(rain.intensity);
+  $('rain-intensity').disabled = failed || !rain.enabled;
+  $('rain-intensity').setAttribute('aria-valuetext', String(rain.intensity));
+  $('rain-intensity-value').value = String(rain.intensity);
+}
 function refresh({ fields = false } = {}) {
   const doc = store.project;
   scene?.sync(doc);
@@ -271,8 +287,6 @@ function refresh({ fields = false } = {}) {
   }
   $('environment-label').textContent = t(locale, doc.settings.environment);
   $('time-of-day-label').textContent = t(locale, doc.settings.timeOfDay);
-  $('snow-option').hidden = doc.settings.environment !== 'snow';
-  $('snow-setting').disabled = doc.settings.environment !== 'snow';
   $('object-meter').style.width = `${doc.objects.length / MAX_OBJECTS * 100}%`;
   $('scene-detail').textContent = doc.objects.length ? t(locale, 'objectCount', { count: doc.objects.length }) : t(locale, 'blankPlanet');
   $('seed-label').textContent = `SEED · ${doc.seed}`;
@@ -282,12 +296,12 @@ function refresh({ fields = false } = {}) {
   renderColors();
   renderClouds();
   renderSmoke();
+  renderWeather();
   renderLighting();
   inspector?.render();
   objectList?.render();
   if (fields) {
     $('project-name').value = doc.name;
-    $('snow-setting').checked = doc.settings.snow;
     $('rotation-setting').checked = doc.settings.autoRotate;
     document.querySelectorAll('[name="environment"]').forEach((input) => {
       input.checked = input.value === doc.settings.environment;
@@ -584,6 +598,30 @@ $('smoke-enabled').addEventListener('change', () => {
     renderSmoke();
   }
 });
+function updateRain() {
+  if (failed) return;
+  const intensity = Number($('rain-intensity').value);
+  if (!Number.isInteger(intensity) ||
+      intensity < RAIN_LIMITS.intensity.min || intensity > RAIN_LIMITS.intensity.max) {
+    announce('invalidProject', true);
+    renderWeather();
+    return;
+  }
+  cancelStroke();
+  scene?.brush(null);
+  try {
+    if (store.setRain({ enabled: $('rain-enabled').checked, intensity })) {
+      refresh();
+      persist();
+      announce('rainChanged');
+    } else renderWeather();
+  } catch {
+    announce('invalidProject', true);
+    renderWeather();
+  }
+}
+$('rain-enabled').addEventListener('change', updateRain);
+$('rain-intensity').addEventListener('input', updateRain);
 const lightingFromControls = () => Object.fromEntries(
   Object.keys(LIGHT_LIMITS).map((field) => [field, Number($(`light-${field}`).value)]),
 );
@@ -630,9 +668,24 @@ $('reset-colors').addEventListener('click', () => {
   scene?.brush(null);
   if (store.resetColors()) completeChange('colorsReset');
 });
-for (const [id, field] of [['snow-setting', 'snow'], ['rotation-setting', 'autoRotate']]) {
-  $(id).addEventListener('change', () => { cancelStroke(); store.project.settings[field] = $(id).checked; completeChange('sceneUpdated'); });
-}
+$('snow-setting').addEventListener('change', () => {
+  if (failed) return;
+  cancelStroke();
+  scene?.brush(null);
+  try {
+    if (store.setSnow($('snow-setting').checked)) completeChange('sceneUpdated');
+    else renderWeather();
+  } catch {
+    announce('invalidProject', true);
+    renderWeather();
+  }
+});
+$('rotation-setting').addEventListener('change', () => {
+  if (failed) return;
+  cancelStroke();
+  store.project.settings.autoRotate = $('rotation-setting').checked;
+  completeChange('sceneUpdated');
+});
 $('project-name').addEventListener('input', () => { cancelStroke(); store.project.name = $('project-name').value; persist(); });
 
 function endStroke(event) {

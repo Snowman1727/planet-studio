@@ -7,6 +7,7 @@ import { colorOverrides } from './colors.js';
 import { isTimeOfDay, parseLighting } from './time-of-day.js';
 import { cloudDefaults, parseClouds, resolveClouds } from './clouds.js';
 import { parseSmoke, resolveSmoke, smokeDefaults } from './smoke.js';
+import { parseRain, rainDefaults, resolveRain } from './rain.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -26,7 +27,7 @@ export function createProject(seed = 1727) {
     version: 2, generator: 1, name: '未命名星球', seed: seed >>> 0,
     settings: {
       environment: 'snow', timeOfDay: 'day', snow: true, autoRotate: true,
-      clouds: cloudDefaults(), smoke: smokeDefaults(),
+      clouds: cloudDefaults(), smoke: smokeDefaults(), rain: rainDefaults(),
     },
     view: { x: 0.12, y: -0.2, zoom: 1 },
     bookmarks: [],
@@ -56,6 +57,9 @@ export function parseProject(text) {
   try { clouds = resolveClouds(doc.settings.clouds); } catch { fail(); }
   let smoke;
   try { smoke = resolveSmoke(doc.settings.smoke); } catch { fail(); }
+  let rain;
+  try { rain = resolveRain(doc.settings.rain); } catch { fail(); }
+  if (doc.settings.snow && rain.enabled) fail();
   let light;
   if (Object.hasOwn(doc.settings, 'light')) {
     try { light = parseLighting(doc.settings.light); } catch { fail(); }
@@ -98,7 +102,7 @@ export function parseProject(text) {
   });
   return {
     version: 2, generator: 1, name: doc.name, seed: doc.seed,
-    settings: { environment, timeOfDay, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate, clouds, smoke,
+    settings: { environment, timeOfDay, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate, clouds, smoke, rain,
       ...(light ? { light } : {}), ...(Object.keys(colors).length ? { colors } : {}) },
     view: { x: doc.view.x, y: doc.view.y, zoom }, bookmarks, objects,
   };
@@ -312,6 +316,26 @@ export function createStore(initial) {
       if (project.settings.clouds.enabled === clouds.enabled &&
           project.settings.clouds.count === clouds.count) return false;
       project.settings.clouds = clouds;
+      return true;
+    },
+    setSnow(value) {
+      if (typeof value !== 'boolean') throw localizedError('invalidProject');
+      cancel();
+      const rainChanged = value && project.settings.rain.enabled;
+      if (project.settings.snow === value && !rainChanged) return false;
+      project.settings.snow = value;
+      if (rainChanged) project.settings.rain = { ...project.settings.rain, enabled: false };
+      return true;
+    },
+    setRain(value) {
+      let rain;
+      try { rain = parseRain(value); } catch { throw localizedError('invalidProject'); }
+      cancel();
+      const snowChanged = rain.enabled && project.settings.snow;
+      const current = project.settings.rain;
+      if (current.enabled === rain.enabled && current.intensity === rain.intensity && !snowChanged) return false;
+      project.settings.rain = rain;
+      if (snowChanged) project.settings.snow = false;
       return true;
     },
     setSmoke(value) {

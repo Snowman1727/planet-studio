@@ -43,6 +43,7 @@ for a personal website, portfolio, or creative experiment.
 | **Custom main light** | Adjust light azimuth, elevation and intensity with compact sliders. Custom lighting stays fixed while you change environments or time of day; reset restores the current preset. JSON, PNG and offline HTML preserve the result. |
 | **Orbiting clouds** | Add 4–24 low-poly cloud clusters around the planet. Clouds orbit in Preview and standalone HTML, remain still while editing, and stay readable across day, dusk and night. JSON, PNG and offline HTML preserve the setting. |
 | **Chimney smoke** | Every cabin variant emits five deterministic puffs that follow its local surface normal. Smoke stays still while editing, animates in Preview and standalone HTML, and freezes when paused or reduced motion is requested. JSON, PNG and offline HTML preserve the setting and effect. |
+| **Rain** | Add 24–168 deterministic rain streaks with an intensity slider from 20 to 100. Rain and snowfall are mutually exclusive. Rain stays still while editing, animates in Preview and standalone HTML, and freezes when paused or reduced motion is requested. JSON, PNG and offline HTML preserve the setting and effect. |
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
 | **Editable projects** | Undo or redo complete strokes, erase regions, recover a local draft, and save or import JSON projects. |
@@ -51,7 +52,7 @@ for a personal website, portfolio, or creative experiment.
 | **Object locking** | Protect selected decorations from moving, resizing, deletion and erasing while continuing to paint around them. Locks travel with your project. |
 | **Object list** | Filter by type, search IDs and locate decorations on any side of the globe. Paginated results stay responsive with 2,000 objects. |
 | **Local library** | Keep multiple planets in your browser. Open, rename, duplicate and delete saved projects, with confirmation before deletion. |
-| **Live presentation** | Rotate your planet, preview its animation, and add snowfall in the snow environment. Motion respects reduced-motion preferences. |
+| **Live presentation** | Rotate your planet, preview its animation, and add rain or snow. Motion respects reduced-motion preferences. |
 | **Saved views** | Name up to eight camera angles per planet and revisit them in the editor or standalone player. |
 | **Portable creations** | Download a 1024/2048 square PNG with a transparent or dark background, or export a self-contained, interactive HTML file for offline use and embedding. |
 
@@ -102,6 +103,13 @@ in the editor and excluded from picking; Preview and standalone HTML animate it
 until playback is paused or reduced motion is enabled. Missing
 `settings.smoke` values default to enabled, while malformed values reject import.
 JSON, drafts, the library, PNG and offline HTML retain the result.
+
+Use **Weather** to enable rain in any environment and set intensity from
+**20–100**. Rain and snowfall cannot be enabled together; enabling one disables
+the other. Rain is static while editing, does not intercept painting, selection
+or erasing, and animates in Preview and standalone HTML until playback is paused
+or reduced motion is enabled. JSON, drafts, the library, PNG and offline HTML
+retain `settings.rain`.
 
 Use **Main light** sliders to set azimuth, elevation and intensity. Changes apply
 immediately and stay outside object undo/redo. A custom light remains active when
@@ -250,8 +258,8 @@ language. Switching languages never changes your planet or its name.
 ### Keep an Editable Copy
 
 Save your planet as **JSON** to preserve its objects, positions, orientations,
-sizes, environment, time of day, orbiting clouds, chimney smoke, current view,
-and saved views. Import it to continue working later.
+sizes, environment, time of day, weather, orbiting clouds, chimney smoke,
+current view, and saved views. Import it to continue working later.
 
 The library button opens your local projects. **Save project** updates the
 entry opened in this session; **Save as new** creates an independent project.
@@ -291,16 +299,17 @@ must allow iframes; strict content security policies may also need to allow
 the exported file's inline scripts. HTML is a presentation file, not a
 replacement for an editable JSON project.
 If the project has saved views, the viewer offers a menu to jump between them.
-Orbiting clouds and chimney smoke keep moving in the viewer; its playback button
-pauses all preview animation.
+Rain, orbiting clouds and chimney smoke keep moving in the viewer; its playback
+button pauses all preview animation.
 
 ### Save a Picture
 
 Choose **PNG** in the export dialog, select **1024 × 1024** or **2048 × 2048**,
 and download a snapshot. Transparent background is enabled by default; turn it
 off for the editor's dark backdrop. The image uses the displayed orientation
-and fits the whole planet, decorations, visible orbiting clouds and chimney
-smoke inside the square. Editor controls, brush outlines, stars and snowfall are excluded.
+and fits the whole planet, decorations, visible rain, orbiting clouds and
+chimney smoke inside the square. Editor controls, brush outlines, stars and
+snowfall are excluded.
 Exporting does not change your composition, saved view or undo history.
 
 ## Controls
@@ -317,6 +326,7 @@ Exporting does not change your composition, saved view or undo history.
 | Select / move a decoration | Select tool, then click / drag the decoration |
 | Keyboard object editing | In Select mode, Enter picks the object at the canvas center; Tab to the coordinate, heading and size fields, then Apply |
 | Delete selected decoration | Trash button, or Delete / Backspace while the canvas is focused in Select mode |
+| Show or hide rain / snowfall | Toggle **Weather** controls below the environment controls |
 | Show or hide orbiting clouds | Toggle **Show clouds** below the time-of-day controls |
 | Show or hide chimney smoke | Toggle **Show chimney smoke** below the cloud controls |
 | Zoom | Wheel over the canvas, pinch with two fingers, or use the zoom buttons |
@@ -362,6 +372,7 @@ prototype/
     assets.js          Procedural decoration geometry
     clouds.js          Deterministic orbiting-cloud layout and validation
     smoke.js           Deterministic chimney-smoke layout and animation rules
+    rain.js            Deterministic rain layout and animation rules
     model.js           Placement, validation, and stroke history
     object-edit.js     Spherical dragging and geographic edit fields
     object-inspector.js Single-object selection and numeric editing
@@ -393,6 +404,9 @@ tests/                 Model, geometry, and export tests
   same build; future brush-algorithm changes may alter generated results.
 - Snowfall preferences are preserved across environments and take effect
   when returning to snow.
+- `settings.rain` is optional in schema 2. Missing values open as disabled
+  rain at intensity 60; invalid values and projects with rain and snowfall
+  both enabled are rejected.
 
 ## Contributing
 

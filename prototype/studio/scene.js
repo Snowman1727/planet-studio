@@ -9,6 +9,7 @@ import { cameraDistance, clampZoom } from './view.js';
 import { applyLighting, applyTimeOfDay, resolveLighting } from './time-of-day.js';
 import { cloudAnchors } from './clouds.js';
 import { SMOKE_PUFFS_PER_SOURCE, smokeActive, smokePuff, smokeSources } from './smoke.js';
+import { RAIN_LIMITS, rainActive, rainCount, rainDrops, rainSegment } from './rain.js';
 
 const RADIUS = 2.08;
 const CLOUD_RADIUS = 2.62;
@@ -183,6 +184,45 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   snowGeometry.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
   const snow = new THREE.Points(snowGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 0.018, transparent: true, opacity: 0.5, depthWrite: false }));
   scene.add(snow);
+  const maxRainDrops = rainCount(RAIN_LIMITS.intensity.max);
+  const rainPositions = new Float32Array(maxRainDrops * 6);
+  const rainGeometry = new THREE.BufferGeometry();
+  rainGeometry.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+  const rain = new THREE.LineSegments(rainGeometry, new THREE.LineBasicMaterial({
+    color: 0xc7e8f5,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+    toneMapped: false,
+  }));
+  rain.frustumCulled = false;
+  rain.renderOrder = 3;
+  scene.add(rain);
+  let rainData = [];
+  let rainKey = '';
+  let rainTime = 0;
+  function updateRainGeometry(elapsed = rainTime) {
+    for (let index = 0; index < rainData.length; index++) {
+      const [start, end] = rainSegment(rainData[index], elapsed);
+      rainPositions.set(start, index * 6);
+      rainPositions.set(end, index * 6 + 3);
+    }
+    rainGeometry.setDrawRange(0, rainData.length * 2);
+    rainGeometry.attributes.position.needsUpdate = true;
+    rainGeometry.computeBoundingSphere();
+  }
+  function syncRain() {
+    const settings = doc.settings.rain;
+    const nextKey = `${doc.seed}:${settings.intensity}`;
+    if (nextKey !== rainKey) {
+      rainKey = nextKey;
+      rainData = rainDrops(doc.seed, rainCount(settings.intensity));
+    }
+    rain.visible = settings.enabled;
+    updateRainGeometry();
+    dirty = true;
+  }
+  syncRain();
 
   const cloudGeometry = new THREE.IcosahedronGeometry(1, 1);
   const cloudMaterial = new THREE.MeshStandardMaterial({
@@ -436,6 +476,15 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       }
       if (doc.settings.autoRotate) target.y += delta * 0.06;
       clouds.rotation.y += delta * 0.035;
+      if (rainActive({
+        enabled: doc.settings.rain.enabled,
+        presenting,
+        paused,
+        reducedMotion: motion.matches,
+      })) {
+        rainTime += delta;
+        updateRainGeometry();
+      }
       if (doc.settings.snow) {
         for (let i = 0; i < 120; i++) {
           snowPositions[i * 3 + 1] -= delta * (0.12 + i % 5 * 0.018);
@@ -473,6 +522,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       syncClouds();
       syncObjects();
       syncSmoke();
+      syncRain();
       select(selectedId);
     },
     setView(view) {
@@ -537,6 +587,13 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         radius = Math.max(radius, clouds.boundingSphere.center.length() + clouds.boundingSphere.radius);
       }
       if (smoke.visible && smoke.count) radius = Math.max(radius, surfaceRadius + 0.72);
+      const captureRainTime = rainTime;
+      rainTime = 0;
+      updateRainGeometry();
+      if (rain.visible && rainData.length) {
+        rainGeometry.computeBoundingSphere();
+        radius = Math.max(radius, rainGeometry.boundingSphere.center.length() + rainGeometry.boundingSphere.radius);
+      }
       const imageCamera = camera.clone();
       imageCamera.aspect = 1;
       imageCamera.position.set(0, 0, fitImageDistance(radius, imageCamera.fov));
@@ -548,7 +605,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       const dimensions = renderer.getSize(new THREE.Vector2());
       const pixelRatio = renderer.getPixelRatio();
       const background = scene.background;
-      const flags = [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible, clouds.visible, smoke.visible];
+      const flags = [ring.visible, selection.visible, stars.visible, snow.visible, rain.visible, arrangement.visible, clouds.visible, smoke.visible];
       try {
         ring.visible = selection.visible = stars.visible = snow.visible = arrangement.visible = false;
         if (transparent) scene.background = null;
@@ -562,7 +619,9 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         context.drawImage(canvas, 0, 0);
       } finally {
         scene.background = background;
-        [ring.visible, selection.visible, stars.visible, snow.visible, arrangement.visible, clouds.visible, smoke.visible] = flags;
+        [ring.visible, selection.visible, stars.visible, snow.visible, rain.visible, arrangement.visible, clouds.visible, smoke.visible] = flags;
+        rainTime = captureRainTime;
+        updateRainGeometry();
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(dimensions.x, dimensions.y, false);
         renderer.render(scene, camera);
