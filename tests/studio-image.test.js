@@ -2,18 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as image from '../prototype/studio/export.js';
 
-test('PNG options allow only supported square sizes and explicit transparency', () => {
+test('PNG options allow only supported square sizes and saved backgrounds', () => {
   assert.equal(typeof image.imageOptions, 'function', 'PNG options validation is available');
   for (const size of [1024, 2048]) {
-    for (const transparent of [true, false]) {
-      assert.deepEqual(image.imageOptions({ size, transparent }), { size, transparent });
+    for (const background of ['solid', 'stars', 'transparent']) {
+      assert.deepEqual(image.imageOptions({ size, background }), { size, background });
     }
   }
   for (const size of [0, -1, 4096, 1024.5, '1024', Infinity, NaN, null]) {
-    assert.throws(() => image.imageOptions({ size, transparent: true }));
+    assert.throws(() => image.imageOptions({ size, background: 'solid' }));
   }
-  for (const transparent of ['true', 1, null, undefined]) {
-    assert.throws(() => image.imageOptions({ size: 1024, transparent }));
+  for (const background of ['black', '', null, undefined, 1, true]) {
+    assert.throws(() => image.imageOptions({ size: 1024, background }));
   }
   assert.throws(() => image.imageOptions(null));
 });

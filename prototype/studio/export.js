@@ -1,13 +1,14 @@
 import { parseProject } from './model.js';
 import { normalizeLocale, t } from './i18n.js';
+import { isBackground } from './background.js';
 
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export function imageOptions(options) {
-  if (!options || ![1024, 2048].includes(options.size) || typeof options.transparent !== 'boolean') {
+  if (!options || ![1024, 2048].includes(options.size) || !isBackground(options.background)) {
     throw new Error('Invalid PNG options');
   }
-  return { size: options.size, transparent: options.transparent };
+  return { size: options.size, background: options.background };
 }
 
 export function fitImageDistance(radius, fov) {

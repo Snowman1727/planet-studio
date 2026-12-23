@@ -72,6 +72,9 @@ const urls = new Set();
 const radius = () => Number($('brush-radius').value) * Math.PI / 180;
 const density = () => Number($('brush-density').value) / 100;
 const mixWeights = () => Object.fromEntries(Object.keys(DEFAULT_MIX).map((type) => [type, Number($(`mix-${type}`).value)]));
+const backgroundTranslationKey = (value) => value === 'stars'
+  ? 'backgroundStars'
+  : value === 'transparent' ? 'backgroundTransparent' : 'backgroundSolid';
 function renderMix() {
   let shares;
   try { shares = mixShares(mixWeights()); } catch { /* All-zero is an editable but unpaintable setting. */ }
@@ -100,6 +103,7 @@ function renderStatus() {
     ...params,
     ...(params.environment ? { environment: t(locale, params.environment) } : {}),
     ...(params.time ? { time: t(locale, params.time) } : {}),
+    ...(params.background ? { background: t(locale, backgroundTranslationKey(params.background)) } : {}),
   };
   $('status').textContent = t(locale, key, values);
   $('status').dataset.error = String(error);
@@ -151,6 +155,7 @@ function renderLanguage() {
   renderMix();
   renderSmoke();
   renderWeather();
+  renderBackground();
   renderLighting();
   lineUI?.render();
   ringUI?.render();
@@ -212,6 +217,7 @@ function renderError(error) {
   renderClouds();
   renderSmoke();
   renderWeather();
+  renderBackground();
   renderLighting();
   renderMix();
   renderBookmarkDialog();
@@ -277,6 +283,14 @@ function renderWeather() {
   $('rain-intensity').setAttribute('aria-valuetext', String(rain.intensity));
   $('rain-intensity-value').value = String(rain.intensity);
 }
+function renderBackground() {
+  const background = store.project.settings.background;
+  document.querySelectorAll('[name="background"]').forEach((input) => {
+    input.checked = input.value === background;
+    input.disabled = failed;
+  });
+  $('png-background').textContent = t(locale, backgroundTranslationKey(background));
+}
 function refresh({ fields = false } = {}) {
   const doc = store.project;
   scene?.sync(doc);
@@ -297,6 +311,7 @@ function refresh({ fields = false } = {}) {
   renderClouds();
   renderSmoke();
   renderWeather();
+  renderBackground();
   renderLighting();
   inspector?.render();
   objectList?.render();
@@ -552,6 +567,20 @@ document.querySelectorAll('[name="time-of-day"]').forEach((input) => {
     refresh({ fields: true });
     persist();
     announce('timeOfDayChanged', false, { time: input.value });
+  });
+});
+document.querySelectorAll('[name="background"]').forEach((input) => {
+  input.addEventListener('change', () => {
+    if (!input.checked || failed) return;
+    cancelStroke();
+    scene?.brush(null);
+    try {
+      if (store.setBackground(input.value)) completeChange('backgroundChanged', { background: input.value });
+      else renderBackground();
+    } catch {
+      announce('invalidProject', true);
+      renderBackground();
+    }
   });
 });
 function updateClouds(value) {
@@ -1026,6 +1055,7 @@ $('open-export').addEventListener('click', () => {
   $('export-object-count').textContent = t(locale, 'objectCount', { count: store.project.objects.length });
   $('embed-path').value = `/${filename}`;
   updateEmbed();
+  renderBackground();
   setExportTab('html');
   if (!exportingImage) exportStatus = null;
   renderExportStatus();
@@ -1041,7 +1071,7 @@ $('download-png').addEventListener('click', async () => {
   try {
     const blob = await scene.captureImage({
       size: Number($('image-size').value),
-      transparent: $('image-transparent').checked,
+      background: store.project.settings.background,
     });
     if (failed) throw localizedError('contextLost');
     download(blob, filename);

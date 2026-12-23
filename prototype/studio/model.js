@@ -8,6 +8,7 @@ import { isTimeOfDay, parseLighting } from './time-of-day.js';
 import { cloudDefaults, parseClouds, resolveClouds } from './clouds.js';
 import { parseSmoke, resolveSmoke, smokeDefaults } from './smoke.js';
 import { parseRain, rainDefaults, resolveRain } from './rain.js';
+import { parseBackground } from './background.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -26,7 +27,7 @@ export function createProject(seed = 1727) {
   return {
     version: 2, generator: 1, name: '未命名星球', seed: seed >>> 0,
     settings: {
-      environment: 'snow', timeOfDay: 'day', snow: true, autoRotate: true,
+      environment: 'snow', timeOfDay: 'day', background: 'solid', snow: true, autoRotate: true,
       clouds: cloudDefaults(), smoke: smokeDefaults(), rain: rainDefaults(),
     },
     view: { x: 0.12, y: -0.2, zoom: 1 },
@@ -53,6 +54,8 @@ export function parseProject(text) {
     ? 'day'
     : doc.settings.timeOfDay;
   if (!isTimeOfDay(timeOfDay)) fail();
+  const background = !Object.hasOwn(doc.settings, 'background') ? 'solid' : doc.settings.background;
+  try { parseBackground(background); } catch { fail(); }
   let clouds;
   try { clouds = resolveClouds(doc.settings.clouds); } catch { fail(); }
   let smoke;
@@ -102,7 +105,7 @@ export function parseProject(text) {
   });
   return {
     version: 2, generator: 1, name: doc.name, seed: doc.seed,
-    settings: { environment, timeOfDay, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate, clouds, smoke, rain,
+    settings: { environment, timeOfDay, background, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate, clouds, smoke, rain,
       ...(light ? { light } : {}), ...(Object.keys(colors).length ? { colors } : {}) },
     view: { x: doc.view.x, y: doc.view.y, zoom }, bookmarks, objects,
   };
@@ -301,6 +304,14 @@ export function createStore(initial) {
       if (current?.azimuth === light.azimuth && current?.elevation === light.elevation &&
           current?.intensity === light.intensity) return false;
       project.settings.light = light;
+      return true;
+    },
+    setBackground(value) {
+      let background;
+      try { background = parseBackground(value); } catch { throw localizedError('invalidProject'); }
+      cancel();
+      if (project.settings.background === background) return false;
+      project.settings.background = background;
       return true;
     },
     resetLighting() {

@@ -62,6 +62,11 @@ export function isTimeOfDay(value) {
   return typeof value === 'string' && Object.hasOwn(PRESETS, value);
 }
 
+export function timeOfDaySky(mode) {
+  if (!isTimeOfDay(mode)) throw new TypeError('Invalid time of day');
+  return PRESETS[mode].sky;
+}
+
 export function lightingDefaults(mode) {
   if (!isTimeOfDay(mode)) throw new TypeError('Invalid time of day');
   return {

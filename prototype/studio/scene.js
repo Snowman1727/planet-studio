@@ -6,7 +6,8 @@ import { createAssets, assetKey } from './assets.js';
 import { localizedError } from './i18n.js';
 import { imageOptions, fitImageDistance } from './export.js';
 import { cameraDistance, clampZoom } from './view.js';
-import { applyLighting, applyTimeOfDay, resolveLighting } from './time-of-day.js';
+import { applyLighting, applyTimeOfDay, resolveLighting, timeOfDaySky } from './time-of-day.js';
+import { applyBackground, parseBackground, starsVisible } from './background.js';
 import { cloudAnchors } from './clouds.js';
 import { SMOKE_PUFFS_PER_SOURCE, smokeActive, smokePuff, smokeSources } from './smoke.js';
 import { RAIN_LIMITS, rainActive, rainCount, rainDrops, rainSegment } from './rain.js';
@@ -40,6 +41,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   let terrainSeed = doc.seed;
   let environment = doc.settings.environment || 'snow';
   let timeOfDay = doc.settings.timeOfDay || 'day';
+  let background = parseBackground(doc.settings.background ?? 'solid');
   let colorsKey = JSON.stringify(doc.settings.colors ?? {});
   let theme = resolvePalette(doc.settings);
   let disposed = false;
@@ -173,6 +175,8 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   scene.add(stars);
   const sceneParts = { renderer, scene, ambient, light, rim, stars, windowMaterial: materials.window };
   applyTimeOfDay(timeOfDay, sceneParts);
+  applyBackground(background, { scene, stars, solidSky: timeOfDaySky(timeOfDay) });
+  renderer.setClearColor(0x000000, background === 'transparent' ? 0 : 1);
   applyLighting(light, resolveLighting(timeOfDay, doc.settings.light));
   const snowPositions = new Float32Array(120 * 3);
   for (let i = 0; i < 120; i++) {
@@ -499,7 +503,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     world.rotation.x += (target.x - world.rotation.x) * easing;
     world.rotation.y += (target.y - world.rotation.y) * easing;
     snow.visible = environment === 'snow' && doc.settings.snow && presenting && !motion.matches;
-    stars.visible = timeOfDay !== 'day' || presenting;
+    stars.visible = starsVisible(background, timeOfDay, presenting);
     renderer.render(scene, camera);
     dirty = false;
   });
@@ -513,10 +517,13 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       terrainSeed = project.seed;
       environment = project.settings.environment || 'snow';
       timeOfDay = project.settings.timeOfDay || 'day';
+      background = parseBackground(project.settings.background ?? 'solid');
       colorsKey = nextColors;
       if (changedEnvironment || changedColors) applyEnvironment();
       if (changedSeed || changedEnvironment || changedColors) buildTerrain();
       applyTimeOfDay(timeOfDay, sceneParts);
+      applyBackground(background, { scene, stars, solidSky: timeOfDaySky(timeOfDay) });
+      renderer.setClearColor(0x000000, background === 'transparent' ? 0 : 1);
       applyLighting(light, resolveLighting(timeOfDay, project.settings.light));
       if (changedSeed) clouds.rotation.y = 0;
       syncClouds();
@@ -566,7 +573,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     },
     view() { return { x: target.x, y: target.y, zoom: target.zoom }; },
     async captureImage(options) {
-      const { size, transparent } = imageOptions(options);
+      const { size, background: captureBackground } = imageOptions(options);
       if (disposed || !contextAvailable) throw localizedError('contextLost');
       land.geometry.computeBoundingSphere();
       const surfaceRadius = land.geometry.boundingSphere.center.length() + land.geometry.boundingSphere.radius;
@@ -604,21 +611,23 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       if (!context) throw new Error('Image canvas unavailable');
       const dimensions = renderer.getSize(new THREE.Vector2());
       const pixelRatio = renderer.getPixelRatio();
-      const background = scene.background;
+      const savedBackground = scene.background;
+      const savedClearColor = renderer.getClearColor(new THREE.Color());
+      const savedClearAlpha = renderer.getClearAlpha();
       const flags = [ring.visible, selection.visible, stars.visible, snow.visible, rain.visible, arrangement.visible, clouds.visible, smoke.visible];
       try {
-        ring.visible = selection.visible = stars.visible = snow.visible = arrangement.visible = false;
-        if (transparent) scene.background = null;
+        ring.visible = selection.visible = snow.visible = arrangement.visible = false;
+        applyBackground(captureBackground, { scene, stars, solidSky: timeOfDaySky(timeOfDay) });
+        stars.visible = starsVisible(captureBackground, timeOfDay, false);
+        if (captureBackground === 'transparent') renderer.setClearColor(0x000000, 0);
         renderer.setPixelRatio(1);
         renderer.setSize(size, size, false);
         renderer.render(scene, imageCamera);
-        if (!transparent) {
-          context.fillStyle = getComputedStyle(canvas.parentElement).backgroundColor;
-          context.fillRect(0, 0, size, size);
-        }
         context.drawImage(canvas, 0, 0);
       } finally {
-        scene.background = background;
+        scene.background = savedBackground;
+        applyBackground(background, { scene, stars, solidSky: timeOfDaySky(timeOfDay) });
+        renderer.setClearColor(savedClearColor, savedClearAlpha);
         [ring.visible, selection.visible, stars.visible, snow.visible, rain.visible, arrangement.visible, clouds.visible, smoke.visible] = flags;
         rainTime = captureRainTime;
         updateRainGeometry();

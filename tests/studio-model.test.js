@@ -188,6 +188,7 @@ test('legacy projects migrate to snow without changing final poses', () => {
   assert.deepEqual(migrated.settings, {
     environment: 'snow',
     timeOfDay: 'day',
+    background: 'solid',
     snow: false,
     autoRotate: true,
     clouds: { enabled: true, count: 12 },
