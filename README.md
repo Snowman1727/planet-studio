@@ -44,6 +44,7 @@ for a personal website, portfolio, or creative experiment.
 | **Orbiting clouds** | Add 4–24 low-poly cloud clusters around the planet. Clouds orbit in Preview and standalone HTML, remain still while editing, and stay readable across day, dusk and night. JSON, PNG and offline HTML preserve the setting. |
 | **Chimney smoke** | Every cabin variant emits five deterministic puffs that follow its local surface normal. Smoke stays still while editing, animates in Preview and standalone HTML, and freezes when paused or reduced motion is requested. JSON, PNG and offline HTML preserve the setting and effect. |
 | **Rain** | Add 24–168 deterministic rain streaks with an intensity slider from 20 to 100. Rain and snowfall are mutually exclusive. Rain stays still while editing, animates in Preview and standalone HTML, and freezes when paused or reduced motion is requested. JSON, PNG and offline HTML preserve the setting and effect. |
+| **Background styles** | Choose **Solid**, **Starry**, or **Transparent**. Solid follows the current time-of-day sky; Starry uses a dark sky with visible stars; Transparent exports real alpha. PNG follows the saved background. JSON, drafts, the library, and offline HTML keep the setting. |
 | **Custom colors** | Recolor terrain and vegetation, retain your palette across environments, or reset to the current environment defaults. JSON, PNG and offline HTML preserve the result. |
 | **Low-poly worlds** | Procedural geometry gives every planet a consistent miniature aesthetic, with snow caps in the snow environment. |
 | **Editable projects** | Undo or redo complete strokes, erase regions, recover a local draft, and save or import JSON projects. |
@@ -54,7 +55,7 @@ for a personal website, portfolio, or creative experiment.
 | **Local library** | Keep multiple planets in your browser. Open, rename, duplicate and delete saved projects, with confirmation before deletion. |
 | **Live presentation** | Rotate your planet, preview its animation, and add rain or snow. Motion respects reduced-motion preferences. |
 | **Saved views** | Name up to eight camera angles per planet and revisit them in the editor or standalone player. |
-| **Portable creations** | Download a 1024/2048 square PNG with a transparent or dark background, or export a self-contained, interactive HTML file for offline use and embedding. |
+| **Portable creations** | Download a 1024/2048 square PNG with the project's solid, starry, or transparent background, or export a self-contained, interactive HTML file for offline use and embedding. |
 
 ## Create Your Planet
 
@@ -110,6 +111,11 @@ the other. Rain is static while editing, does not intercept painting, selection
 or erasing, and animates in Preview and standalone HTML until playback is paused
 or reduced motion is enabled. JSON, drafts, the library, PNG and offline HTML
 retain `settings.rain`.
+
+Choose **Solid**, **Starry**, or **Transparent** under **Background**. Solid
+uses the current time-of-day sky; Starry uses a dark sky and visible stars;
+Transparent has no scene background and produces real alpha in PNG. The setting
+is saved in JSON, drafts, the library, and offline HTML.
 
 Use **Main light** sliders to set azimuth, elevation and intensity. Changes apply
 immediately and stay outside object undo/redo. A custom light remains active when
@@ -258,7 +264,7 @@ language. Switching languages never changes your planet or its name.
 ### Keep an Editable Copy
 
 Save your planet as **JSON** to preserve its objects, positions, orientations,
-sizes, environment, time of day, weather, orbiting clouds, chimney smoke,
+sizes, environment, time of day, background, weather, orbiting clouds, chimney smoke,
 current view, and saved views. Import it to continue working later.
 
 The library button opens your local projects. **Save project** updates the
@@ -305,11 +311,12 @@ button pauses all preview animation.
 ### Save a Picture
 
 Choose **PNG** in the export dialog, select **1024 × 1024** or **2048 × 2048**,
-and download a snapshot. Transparent background is enabled by default; turn it
-off for the editor's dark backdrop. The image uses the displayed orientation
-and fits the whole planet, decorations, visible rain, orbiting clouds and
-chimney smoke inside the square. Editor controls, brush outlines, stars and
-snowfall are excluded.
+and download a snapshot. The image follows the saved project background:
+**Solid** uses the current time-of-day sky, **Starry** includes the dark sky and
+stars, and **Transparent** preserves real alpha. The image uses the displayed
+orientation and fits the whole planet, decorations, visible rain, orbiting
+clouds and chimney smoke inside the square. Editor controls and brush outlines
+are excluded; snowfall is excluded.
 Exporting does not change your composition, saved view or undo history.
 
 ## Controls
@@ -329,6 +336,7 @@ Exporting does not change your composition, saved view or undo history.
 | Show or hide rain / snowfall | Toggle **Weather** controls below the environment controls |
 | Show or hide orbiting clouds | Toggle **Show clouds** below the time-of-day controls |
 | Show or hide chimney smoke | Toggle **Show chimney smoke** below the cloud controls |
+| Change background | Choose **Solid**, **Starry**, or **Transparent** in the **Background** controls |
 | Zoom | Wheel over the canvas, pinch with two fingers, or use the zoom buttons |
 | Keyboard zoom / reset | + / - / 0 while the canvas is focused; click the percentage to reset |
 | Save and revisit views | Open the bookmark button beside Preview, name the current view, then select or delete it |
@@ -370,6 +378,7 @@ prototype/
   studio/
     catalog.js         Brush footprints and environment palettes
     assets.js          Procedural decoration geometry
+    background.js      Solid, starry, and transparent scene backgrounds
     clouds.js          Deterministic orbiting-cloud layout and validation
     smoke.js           Deterministic chimney-smoke layout and animation rules
     rain.js            Deterministic rain layout and animation rules
@@ -404,6 +413,9 @@ tests/                 Model, geometry, and export tests
   same build; future brush-algorithm changes may alter generated results.
 - Snowfall preferences are preserved across environments and take effect
   when returning to snow.
+- `settings.background` is optional in schema 2. Missing values open as
+  `solid`; invalid values are rejected. Older schema 2 editors may discard it
+  when saving.
 - `settings.rain` is optional in schema 2. Missing values open as disabled
   rain at intensity 60; invalid values and projects with rain and snowfall
   both enabled are rejected.
