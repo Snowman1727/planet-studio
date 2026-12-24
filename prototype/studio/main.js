@@ -22,6 +22,7 @@ import { resolvePalette } from './colors.js';
 import { LIGHT_LIMITS, resolveLighting } from './time-of-day.js';
 import { CLOUD_LIMITS } from './clouds.js';
 import { RAIN_LIMITS } from './rain.js';
+import { TURNTABLE_LIMITS } from './turntable.js';
 import { RotateCcw } from 'lucide';
 import './style.css';
 
@@ -155,6 +156,7 @@ function renderLanguage() {
   renderMix();
   renderSmoke();
   renderWeather();
+  renderTurntable();
   renderBackground();
   renderLighting();
   lineUI?.render();
@@ -217,6 +219,7 @@ function renderError(error) {
   renderClouds();
   renderSmoke();
   renderWeather();
+  renderTurntable();
   renderBackground();
   renderLighting();
   renderMix();
@@ -266,6 +269,25 @@ function renderClouds() {
   $('cloud-count-value').value = String(clouds.count);
   $('cloud-count').setAttribute('aria-valuetext', String(clouds.count));
 }
+function renderTurntable() {
+  const turntable = store.project.settings.turntable;
+  $('rotation-setting').checked = store.project.settings.autoRotate;
+  $('rotation-setting').disabled = failed;
+  document.querySelectorAll('[name="turntable-direction"]').forEach((input) => {
+    input.checked = input.value === turntable.direction;
+    input.disabled = failed;
+  });
+  for (const [id, value] of [
+    ['turntable-speed', turntable.speed],
+    ['turntable-start', turntable.startAngle],
+  ]) {
+    $(id).value = String(value);
+    $(id).disabled = failed;
+    const unit = id === 'turntable-speed' ? '°/s' : '°';
+    $(`${id}-value`).value = `${value}${unit}`;
+    $(id).setAttribute('aria-valuetext', `${value}${unit}`);
+  }
+}
 function renderSmoke() {
   $('smoke-enabled').checked = store.project.settings.smoke.enabled;
   $('smoke-enabled').disabled = failed;
@@ -311,6 +333,7 @@ function refresh({ fields = false } = {}) {
   renderClouds();
   renderSmoke();
   renderWeather();
+  renderTurntable();
   renderBackground();
   renderLighting();
   inspector?.render();
@@ -715,6 +738,41 @@ $('rotation-setting').addEventListener('change', () => {
   store.project.settings.autoRotate = $('rotation-setting').checked;
   completeChange('sceneUpdated');
 });
+const turntableFromControls = () => ({
+  direction: document.querySelector('[name="turntable-direction"]:checked')?.value,
+  speed: Number($('turntable-speed').value),
+  startAngle: Number($('turntable-start').value),
+});
+function updateTurntable() {
+  if (failed) return;
+  const value = turntableFromControls();
+  if (!Number.isInteger(value.speed) ||
+      value.speed < TURNTABLE_LIMITS.speed.min || value.speed > TURNTABLE_LIMITS.speed.max ||
+      !Number.isInteger(value.startAngle) ||
+      value.startAngle < TURNTABLE_LIMITS.startAngle.min ||
+      value.startAngle > TURNTABLE_LIMITS.startAngle.max) {
+    renderTurntable();
+    announce('invalidProject', true);
+    return;
+  }
+  cancelStroke();
+  scene?.brush(null);
+  try {
+    if (store.setTurntable(value)) {
+      refresh();
+      persist();
+      announce('turntableChanged');
+    } else renderTurntable();
+  } catch {
+    announce('invalidProject', true);
+    renderTurntable();
+  }
+}
+document.querySelectorAll('[name="turntable-direction"]').forEach((input) => {
+  input.addEventListener('change', () => { if (input.checked) updateTurntable(); });
+});
+$('turntable-speed').addEventListener('input', updateTurntable);
+$('turntable-start').addEventListener('input', updateTurntable);
 $('project-name').addEventListener('input', () => { cancelStroke(); store.project.name = $('project-name').value; persist(); });
 
 function endStroke(event) {
@@ -822,6 +880,8 @@ $('redo').addEventListener('click', () => history('redo'));
 function setPreview(value) {
   cancelStroke();
   previewing = value;
+  if (!value) paused = false;
+  scene?.pause(false);
   scene?.preview(value);
   document.body.dataset.preview = stage.dataset.preview = String(value);
   $('preview').setAttribute('aria-pressed', String(value));

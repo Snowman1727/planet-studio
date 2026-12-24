@@ -11,6 +11,12 @@ import { applyBackground, parseBackground, starsVisible } from './background.js'
 import { cloudAnchors } from './clouds.js';
 import { SMOKE_PUFFS_PER_SOURCE, smokeActive, smokePuff, smokeSources } from './smoke.js';
 import { RAIN_LIMITS, rainActive, rainCount, rainDrops, rainSegment } from './rain.js';
+import {
+  advanceTurntableAngle,
+  shortestAngleDelta,
+  startTurntableAngle,
+  turntableActive,
+} from './turntable.js';
 
 const RADIUS = 2.08;
 const CLOUD_RADIUS = 2.62;
@@ -52,10 +58,12 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
   let dirty = true;
   let time = 0;
   let previous = performance.now();
+  let turntableKey = JSON.stringify(doc.settings.turntable);
+  let turntableAngle = startTurntableAngle(doc.settings.turntable);
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const target = { ...doc.view };
   target.zoom = clampZoom(target.zoom);
-  world.rotation.set(target.x, target.y, -0.04);
+  world.rotation.set(target.x, target.y + turntableAngle, -0.04);
 
   const ambient = new THREE.HemisphereLight(0xd6fff2, 0x223342, 2.5);
   const light = new THREE.DirectionalLight(0xf3f8ff, 3.5);
@@ -457,12 +465,18 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     renderer.setAnimationLoop(null);
     onError(localizedError('contextLost'));
   };
-  const motionChange = () => { dirty = true; };
+  const freezeTurntable = () => {
+    turntableAngle = world.rotation.y - target.y;
+  };
+  const motionChange = () => {
+    if (motion.matches) freezeTurntable();
+    dirty = true;
+  };
   canvas.addEventListener('webglcontextlost', contextLost);
   motion.addEventListener('change', motionChange);
   resize();
   renderer.setAnimationLoop((now) => {
-    const delta = Math.min((now - previous) / 1000, 0.05);
+    const delta = Math.max(0, Math.min((now - previous) / 1000, 0.05));
     previous = now;
     if (disposed || !visible || document.hidden) return;
     const active = presenting && !paused && !motion.matches;
@@ -478,7 +492,14 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         smokeTime += delta;
         updateSmokeMatrices(smokeTime);
       }
-      if (doc.settings.autoRotate) target.y += delta * 0.06;
+      if (turntableActive({
+        enabled: doc.settings.autoRotate,
+        presenting,
+        paused,
+        reducedMotion: motion.matches,
+      })) {
+        turntableAngle = advanceTurntableAngle(turntableAngle, doc.settings.turntable, delta);
+      }
       clouds.rotation.y += delta * 0.035;
       if (rainActive({
         enabled: doc.settings.rain.enabled,
@@ -497,11 +518,13 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         snow.geometry.attributes.position.needsUpdate = true;
       }
     }
-    const moving = Math.abs(world.rotation.x - target.x) + Math.abs(world.rotation.y - target.y) > 0.0001;
+    const targetY = target.y + turntableAngle;
+    const targetDelta = shortestAngleDelta(world.rotation.y, targetY);
+    const moving = Math.abs(world.rotation.x - target.x) + Math.abs(targetDelta) > 0.0001;
     if (!dirty && !moving && !active) return;
     const easing = motion.matches ? 1 : 1 - Math.exp(-delta * 16);
     world.rotation.x += (target.x - world.rotation.x) * easing;
-    world.rotation.y += (target.y - world.rotation.y) * easing;
+    world.rotation.y += targetDelta * easing;
     snow.visible = environment === 'snow' && doc.settings.snow && presenting && !motion.matches;
     stars.visible = starsVisible(background, timeOfDay, presenting);
     renderer.render(scene, camera);
@@ -513,12 +536,19 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       const changedEnvironment = project.settings.environment !== environment;
       const nextColors = JSON.stringify(project.settings.colors ?? {});
       const changedColors = nextColors !== colorsKey;
+      const nextTurntable = JSON.stringify(project.settings.turntable);
+      const changedTurntable = nextTurntable !== turntableKey;
+      const previousStartAngle = JSON.parse(turntableKey).startAngle;
       doc = project;
       terrainSeed = project.seed;
       environment = project.settings.environment || 'snow';
       timeOfDay = project.settings.timeOfDay || 'day';
       background = parseBackground(project.settings.background ?? 'solid');
       colorsKey = nextColors;
+      turntableKey = nextTurntable;
+      if (changedTurntable && project.settings.turntable.startAngle !== previousStartAngle) {
+        turntableAngle = startTurntableAngle(project.settings.turntable);
+      }
       if (changedEnvironment || changedColors) applyEnvironment();
       if (changedSeed || changedEnvironment || changedColors) buildTerrain();
       applyTimeOfDay(timeOfDay, sceneParts);
@@ -538,7 +568,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
       target.zoom = clampZoom(view.zoom);
       camera.position.z = cameraDistance(camera.aspect, target.zoom);
       world.rotation.x = target.x;
-      world.rotation.y = target.y;
+      world.rotation.y = target.y + turntableAngle;
       dirty = true;
     },
     pick(clientX, clientY) {
@@ -559,7 +589,7 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
     linePreview,
     freeze() {
       target.x = world.rotation.x;
-      target.y = world.rotation.y;
+      target.y = world.rotation.y - turntableAngle;
     },
     rotate(dx, dy) {
       target.y += dx;
@@ -643,8 +673,19 @@ export function createScene(canvas, initial, { onError = () => {} } = {}) {
         }, 'image/png');
       });
     },
-    preview(value) { presenting = value; ring.visible = false; arrangement.visible = !value; select(selectedId); dirty = true; },
-    pause(value) { paused = value; dirty = true; },
+    preview(value) {
+      presenting = value;
+      if (value) turntableAngle = startTurntableAngle(doc.settings.turntable);
+      ring.visible = false;
+      arrangement.visible = !value;
+      select(selectedId);
+      dirty = true;
+    },
+    pause(value) {
+      if (value) freezeTurntable();
+      paused = value;
+      dirty = true;
+    },
     dispose() {
       disposed = true;
       renderer.setAnimationLoop(null);

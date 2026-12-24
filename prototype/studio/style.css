@@ -118,7 +118,7 @@ input[type="range"]:last-child { margin-bottom: 0; }
 .mix-row input::-moz-range-track { height: 3px; background: var(--line); }
 #mix-error { margin: 6px 0 0; color: var(--coral); font-size: 11px; line-height: 1.6; }
 .environment-options { padding-top: 16px; border-top: 1px solid var(--line); }
-.time-options, .background-options, .weather-options, .cloud-options, .smoke-options, .lighting-options { padding-top: 16px; border-top: 1px solid var(--line); }
+.turntable-options, .time-options, .background-options, .weather-options, .cloud-options, .smoke-options, .lighting-options { padding-top: 16px; border-top: 1px solid var(--line); }
 .lighting-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 8px; color: var(--muted); font-size: 10px; }
 .lighting-heading .icon-button { width: 28px; height: 28px; }
 .lighting-controls { display: grid; gap: 10px; }
@@ -128,6 +128,14 @@ input[type="range"]:last-child { margin-bottom: 0; }
 .cloud-control .range-label { margin-bottom: 7px; }
 .rain-control { margin-top: 12px; }
 .rain-control .range-label { margin-bottom: 7px; }
+.turntable-directions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 4px 0 12px; }
+.turntable-direction { position: relative; min-width: 0; height: 34px; display: flex; align-items: center; justify-content: center; padding: 4px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 11px; cursor: pointer; }
+.turntable-direction input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.turntable-direction:has(:checked) { border-color: var(--accent); background: var(--raised); color: var(--ink); }
+.turntable-direction:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.turntable-direction:hover { background: var(--raised); }
+.turntable-control .range-label { margin-bottom: 7px; }
+.turntable-control + .turntable-control { margin-top: 12px; }
 #weather-note { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
 .color-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; align-items: start; gap: 8px; }
 .color-choice { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }

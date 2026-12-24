@@ -152,7 +152,22 @@
           <label class="environment-choice"><input type="radio" name="environment" value="desert"><span class="environment-swatch swatch-desert"></span><span data-i18n="desert">沙漠</span></label>
           <label class="environment-choice"><input type="radio" name="environment" value="autumn"><span class="environment-swatch swatch-autumn"></span><span data-i18n="autumn">秋日</span></label>
         </div>
+      </fieldset>
+      <fieldset class="turntable-options">
+        <legend data-i18n="turntable">展示转台</legend>
         <label class="check-row"><span data-i18n="autoRotate">自动旋转</span><input id="rotation-setting" type="checkbox" checked></label>
+        <div class="turntable-directions" role="group" data-i18n-label="turntableDirection" aria-label="旋转方向">
+          <label class="turntable-direction"><input type="radio" name="turntable-direction" value="clockwise" checked><span data-i18n="clockwise">顺时针</span></label>
+          <label class="turntable-direction"><input type="radio" name="turntable-direction" value="counterclockwise"><span data-i18n="counterclockwise">逆时针</span></label>
+        </div>
+        <div class="turntable-control">
+          <label class="range-label" for="turntable-speed"><span data-i18n="turntableSpeed">旋转速度</span><output id="turntable-speed-value">12°/s</output></label>
+          <input id="turntable-speed" type="range" min="0" max="60" step="1" value="12">
+        </div>
+        <div class="turntable-control">
+          <label class="range-label" for="turntable-start"><span data-i18n="turntableStart">起始姿态</span><output id="turntable-start-value">0°</output></label>
+          <input id="turntable-start" type="range" min="0" max="359" step="1" value="0">
+        </div>
       </fieldset>
       <fieldset class="weather-options">
         <legend data-i18n="weather">天气</legend>

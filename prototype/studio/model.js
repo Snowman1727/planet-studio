@@ -9,6 +9,7 @@ import { cloudDefaults, parseClouds, resolveClouds } from './clouds.js';
 import { parseSmoke, resolveSmoke, smokeDefaults } from './smoke.js';
 import { parseRain, rainDefaults, resolveRain } from './rain.js';
 import { parseBackground } from './background.js';
+import { resolveTurntable } from './turntable.js';
 
 export const MAX_OBJECTS = 2000;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -28,7 +29,7 @@ export function createProject(seed = 1727) {
     version: 2, generator: 1, name: '未命名星球', seed: seed >>> 0,
     settings: {
       environment: 'snow', timeOfDay: 'day', background: 'solid', snow: true, autoRotate: true,
-      clouds: cloudDefaults(), smoke: smokeDefaults(), rain: rainDefaults(),
+      clouds: cloudDefaults(), smoke: smokeDefaults(), rain: rainDefaults(), turntable: resolveTurntable(undefined),
     },
     view: { x: 0.12, y: -0.2, zoom: 1 },
     bookmarks: [],
@@ -62,6 +63,8 @@ export function parseProject(text) {
   try { smoke = resolveSmoke(doc.settings.smoke); } catch { fail(); }
   let rain;
   try { rain = resolveRain(doc.settings.rain); } catch { fail(); }
+  let turntable;
+  try { turntable = resolveTurntable(doc.settings.turntable); } catch { fail(); }
   if (doc.settings.snow && rain.enabled) fail();
   let light;
   if (Object.hasOwn(doc.settings, 'light')) {
@@ -105,7 +108,7 @@ export function parseProject(text) {
   });
   return {
     version: 2, generator: 1, name: doc.name, seed: doc.seed,
-    settings: { environment, timeOfDay, background, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate, clouds, smoke, rain,
+    settings: { environment, timeOfDay, background, snow: doc.settings.snow, autoRotate: doc.settings.autoRotate, clouds, smoke, rain, turntable,
       ...(light ? { light } : {}), ...(Object.keys(colors).length ? { colors } : {}) },
     view: { x: doc.view.x, y: doc.view.y, zoom }, bookmarks, objects,
   };
@@ -355,6 +358,17 @@ export function createStore(initial) {
       cancel();
       if (project.settings.smoke.enabled === smoke.enabled) return false;
       project.settings.smoke = smoke;
+      return true;
+    },
+    setTurntable(value) {
+      let turntable;
+      try { turntable = resolveTurntable(value); } catch { throw localizedError('invalidProject'); }
+      cancel();
+      const current = project.settings.turntable;
+      if (current.direction === turntable.direction &&
+          current.speed === turntable.speed &&
+          current.startAngle === turntable.startAngle) return false;
+      project.settings.turntable = turntable;
       return true;
     },
     previewLine,

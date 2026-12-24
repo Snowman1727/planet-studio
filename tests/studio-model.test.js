@@ -194,6 +194,7 @@ test('legacy projects migrate to snow without changing final poses', () => {
     clouds: { enabled: true, count: 12 },
     smoke: { enabled: true },
     rain: { enabled: false, intensity: 60 },
+    turntable: { direction: 'clockwise', speed: 12, startAngle: 0 },
   });
   assert.deepEqual(migrated.objects, legacy.objects);
   assert.deepEqual(migrated.view, { ...legacy.view, zoom: 1 });
