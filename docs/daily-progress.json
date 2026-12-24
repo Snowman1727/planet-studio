@@ -255,7 +255,16 @@
       "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/51216166276",
       "report": "docs/daily-reports/day-25.md"
     },
-    { "day": 26, "scheduledDate": "2026-12-07", "feature": "展示转台", "status": "pending" },
+    {
+      "day": 26,
+      "scheduledDate": "2026-12-07",
+      "feature": "展示转台",
+      "status": "published",
+      "completedDate": "2026-12-24",
+      "commit": "9a1eb6672a7540bb450f3f9362de7cd693ca818f",
+      "workflowUrl": "https://github.com/Snowman1727/planet-studio/actions/runs/51479905841",
+      "report": "docs/daily-reports/day-26.md"
+    },
     { "day": 27, "scheduledDate": "2026-12-08", "feature": "嵌入展示配置", "status": "pending" },
     { "day": 28, "scheduledDate": "2026-12-09", "feature": "作品信息卡", "status": "pending" },
     { "day": 29, "scheduledDate": "2026-12-10", "feature": "循环视频录制", "status": "pending" },
